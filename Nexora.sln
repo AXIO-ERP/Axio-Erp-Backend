@@ -1,0 +1,55 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{664CA9AD-86D6-4AF2-94FD-E96E017DA5C2}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Nexora.Domain", "src\Nexora.Domain\Nexora.Domain.csproj", "{3DB34C1F-E8E1-45FB-994B-034F2B3B7145}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Nexora.Application", "src\Nexora.Application\Nexora.Application.csproj", "{6B8C1099-D931-4CCF-B993-AC15F7CC58B5}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Nexora.Infrastructure", "src\Nexora.Infrastructure\Nexora.Infrastructure.csproj", "{15AAF1F2-C574-48C3-8A31-7E16D1949DCE}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Nexora.Api", "src\Nexora.Api\Nexora.Api.csproj", "{8C42CA44-B6A9-4C9A-831D-2D2DD55041D1}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Nexora.Worker", "src\Nexora.Worker\Nexora.Worker.csproj", "{A2B667A6-2DE1-430F-8A76-340B7ADE3E6D}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{3DB34C1F-E8E1-45FB-994B-034F2B3B7145}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{3DB34C1F-E8E1-45FB-994B-034F2B3B7145}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{3DB34C1F-E8E1-45FB-994B-034F2B3B7145}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{3DB34C1F-E8E1-45FB-994B-034F2B3B7145}.Release|Any CPU.Build.0 = Release|Any CPU
+		{6B8C1099-D931-4CCF-B993-AC15F7CC58B5}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6B8C1099-D931-4CCF-B993-AC15F7CC58B5}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6B8C1099-D931-4CCF-B993-AC15F7CC58B5}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6B8C1099-D931-4CCF-B993-AC15F7CC58B5}.Release|Any CPU.Build.0 = Release|Any CPU
+		{15AAF1F2-C574-48C3-8A31-7E16D1949DCE}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{15AAF1F2-C574-48C3-8A31-7E16D1949DCE}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{15AAF1F2-C574-48C3-8A31-7E16D1949DCE}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{15AAF1F2-C574-48C3-8A31-7E16D1949DCE}.Release|Any CPU.Build.0 = Release|Any CPU
+		{8C42CA44-B6A9-4C9A-831D-2D2DD55041D1}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{8C42CA44-B6A9-4C9A-831D-2D2DD55041D1}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{8C42CA44-B6A9-4C9A-831D-2D2DD55041D1}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{8C42CA44-B6A9-4C9A-831D-2D2DD55041D1}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A2B667A6-2DE1-430F-8A76-340B7ADE3E6D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A2B667A6-2DE1-430F-8A76-340B7ADE3E6D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A2B667A6-2DE1-430F-8A76-340B7ADE3E6D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A2B667A6-2DE1-430F-8A76-340B7ADE3E6D}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{3DB34C1F-E8E1-45FB-994B-034F2B3B7145} = {664CA9AD-86D6-4AF2-94FD-E96E017DA5C2}
+		{6B8C1099-D931-4CCF-B993-AC15F7CC58B5} = {664CA9AD-86D6-4AF2-94FD-E96E017DA5C2}
+		{15AAF1F2-C574-48C3-8A31-7E16D1949DCE} = {664CA9AD-86D6-4AF2-94FD-E96E017DA5C2}
+		{8C42CA44-B6A9-4C9A-831D-2D2DD55041D1} = {664CA9AD-86D6-4AF2-94FD-E96E017DA5C2}
+		{A2B667A6-2DE1-430F-8A76-340B7ADE3E6D} = {664CA9AD-86D6-4AF2-94FD-E96E017DA5C2}
+	EndGlobalSection
+EndGlobal
