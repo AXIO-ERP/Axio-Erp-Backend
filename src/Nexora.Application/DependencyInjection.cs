@@ -1,8 +1,23 @@
+using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
+using Nexora.Application.Common.Behaviors;
 
 namespace Nexora.Application;
 
 public static class DependencyInjection
 {
-    public static IServiceCollection AddApplication(this IServiceCollection services) => services;
+    public static IServiceCollection AddApplication(this IServiceCollection services)
+    {
+        var assembly = typeof(DependencyInjection).Assembly;
+
+        services.AddMediatR(cfg =>
+        {
+            cfg.RegisterServicesFromAssembly(assembly);
+            cfg.AddOpenBehavior(typeof(LoggingBehavior<,>));      // outermost
+            cfg.AddOpenBehavior(typeof(ValidationBehavior<,>));   // then validation, then the handler
+        });
+
+        services.AddValidatorsFromAssembly(assembly, includeInternalTypes: true);
+        return services;
+    }
 }
