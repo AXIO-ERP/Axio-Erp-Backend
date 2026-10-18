@@ -1,6 +1,9 @@
 using System.Reflection;
+
 using FluentAssertions;
+
 using NetArchTest.Rules;
+
 using Nexora.Domain.Common;
 
 namespace Nexora.Architecture.Tests;

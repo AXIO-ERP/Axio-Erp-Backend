@@ -1,5 +1,7 @@
 using FluentValidation;
+
 using Microsoft.Extensions.DependencyInjection;
+
 using Nexora.Application.Common.Behaviors;
 
 namespace Nexora.Application;

@@ -1,0 +1,31 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Restore
+        run: dotnet restore Nexora.sln
+
+      - name: Build (warnings are errors in Release)
+        run: dotnet build Nexora.sln -c Release --no-restore
+
+      - name: Format check
+        run: dotnet format Nexora.sln --verify-no-changes --no-restore --exclude "**/Migrations/**"
+
+      - name: Unit and architecture tests
+        run: dotnet test Nexora.sln -c Release --no-build --filter "FullyQualifiedName!~IntegrationTests"
+
+      - name: Integration tests (Testcontainers; ubuntu-latest ships Docker)
+        run: dotnet test Nexora.sln -c Release --no-build --filter "FullyQualifiedName~IntegrationTests"

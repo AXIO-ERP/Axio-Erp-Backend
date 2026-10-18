@@ -1,4 +1,5 @@
 using MediatR;
+
 using Nexora.Domain.Common;
 
 namespace Nexora.Application.Common.Interfaces;

@@ -1,10 +1,13 @@
 using FluentAssertions;
+
 using FluentValidation.TestHelper;
-using NSubstitute;
+
 using Nexora.Application.Common.Exceptions;
 using Nexora.Application.Inventory.Abstractions;
 using Nexora.Application.Inventory.Commands;
 using Nexora.Domain.Inventory;
+
+using NSubstitute;
 
 namespace Nexora.Application.UnitTests.Inventory;
 

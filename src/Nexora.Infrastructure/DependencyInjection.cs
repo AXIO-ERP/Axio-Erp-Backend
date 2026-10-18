@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+
 using Nexora.Application.Common.Interfaces;
 using Nexora.Application.Inventory.Abstractions;
 using Nexora.Infrastructure.Persistence.Common;
