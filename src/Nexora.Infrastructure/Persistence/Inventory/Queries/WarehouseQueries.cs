@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+
 using Nexora.Application.Common.Models;
 using Nexora.Application.Inventory.Abstractions;
 using Nexora.Application.Inventory.Warehouses;
@@ -37,7 +38,7 @@ internal sealed class WarehouseQueries(InventoryDbContext db) : IWarehouseQuerie
         IOrderedQueryable<Warehouse> ordered = page.Sort?.TrimStart('-').ToLowerInvariant() switch
         {
             "code" => descending ? query.OrderByDescending(w => w.Code) : query.OrderBy(w => w.Code),
-            _      => descending ? query.OrderByDescending(w => w.Name) : query.OrderBy(w => w.Name)
+            _ => descending ? query.OrderByDescending(w => w.Name) : query.OrderBy(w => w.Name)
         };
 
         var rows = await ordered.ThenBy(w => w.Id)                 // stable order → stable pages

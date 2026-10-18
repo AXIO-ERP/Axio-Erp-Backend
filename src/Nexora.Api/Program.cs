@@ -1,12 +1,15 @@
 using Asp.Versioning;
+
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.OpenApi.Models;
+
 using Nexora.Api.Common;
 using Nexora.Api.Middleware;
 using Nexora.Application;
 using Nexora.Infrastructure;
+
 using Serilog;
 using Serilog.Events;
 

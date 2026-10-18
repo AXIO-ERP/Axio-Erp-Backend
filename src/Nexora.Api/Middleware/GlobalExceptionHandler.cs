@@ -1,6 +1,9 @@
 using System.Diagnostics;
+
 using FluentValidation;
+
 using Microsoft.AspNetCore.Diagnostics;
+
 using Nexora.Api.Common;
 using Nexora.Application.Common.Exceptions;
 using Nexora.Domain.Common;

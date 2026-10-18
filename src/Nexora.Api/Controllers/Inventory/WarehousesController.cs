@@ -1,6 +1,9 @@
 using Asp.Versioning;
+
 using MediatR;
+
 using Microsoft.AspNetCore.Mvc;
+
 using Nexora.Api.Common;
 using Nexora.Api.Contracts.Inventory;
 using Nexora.Application.Common.Models;
@@ -44,5 +47,3 @@ public sealed class WarehousesController(ISender sender) : ControllerBase
         CancellationToken ct = default) =>
         Ok(await sender.Send(new ListWarehousesQuery(new PageQuery(page, pageSize, search, sort), isActive), ct));
 }
-
-

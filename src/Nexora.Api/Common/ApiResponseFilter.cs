@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
+
 using Nexora.Application.Common.Models;
 
 namespace Nexora.Api.Common;
