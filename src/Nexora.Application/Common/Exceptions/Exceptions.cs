@@ -17,3 +17,9 @@ public class ConflictException : Exception
 /// <summary>409: optimistic concurrency failure (someone else changed the row).</summary>
 public sealed class ConcurrencyConflictException(Exception inner)
     : ConflictException("CONCURRENCY_CONFLICT", "The record was modified by someone else. Reload and retry.", inner);
+
+/// <summary>401: no valid credentials were presented (bad login, unknown/expired/replayed refresh token).</summary>
+public sealed class UnauthorizedException(string code, string message) : Exception(message)
+{
+    public string Code { get; } = code;
+}
