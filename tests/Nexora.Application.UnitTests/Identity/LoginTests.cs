@@ -4,8 +4,6 @@ using Nexora.Application.Common.Exceptions;
 using Nexora.Application.Identity;
 using Nexora.Application.Identity.Commands;
 using Nexora.Domain.Identity;
-using static Nexora.Domain.Identity.Permissions;
-using static Nexora.Domain.Identity.Permissions.RoleNames;
 
 namespace Nexora.Application.UnitTests.Identity;
 

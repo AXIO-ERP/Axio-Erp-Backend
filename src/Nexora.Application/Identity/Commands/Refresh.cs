@@ -77,8 +77,8 @@ public sealed class RefreshCommandHandler(
         }
         catch (ConcurrencyConflictException)
         {
-            // RevokedAtUtc is a concurrency token: if two requests redeem the same token at the same instant, exactly one UPDATE
-            // matches the row. The loser lands here. That is a *race*, not an attack, so it becomes a plain 401, not a 500 and not a chain revocation.
+            // RevokedAtUtc is a concurrency token: if two requests redeem the same token together, exactly one UPDATE
+            // matches the row. The loser lands here. It is a race, not an attack, so no chain revocation.
             throw Invalid();
         }
 

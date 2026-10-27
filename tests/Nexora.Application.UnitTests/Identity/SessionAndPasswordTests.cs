@@ -7,8 +7,6 @@ using Nexora.Application.Identity.Commands;
 using Nexora.Application.Identity.Queries;
 using Nexora.Domain.Common;
 using Nexora.Domain.Identity;
-using static Nexora.Domain.Identity.Permissions;
-using static Nexora.Domain.Identity.Permissions.RoleNames;
 
 namespace Nexora.Application.UnitTests.Identity;
 

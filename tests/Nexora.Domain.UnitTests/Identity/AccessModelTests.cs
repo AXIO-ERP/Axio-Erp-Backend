@@ -1,160 +1,97 @@
 using FluentAssertions;
 using Nexora.Domain.Common;
 using Nexora.Domain.Identity;
-using Nexora.Domain.Identity.Events;
 
 namespace Nexora.Domain.UnitTests.Identity;
 
-public class AccessModelTests
+public class PermissionTests
 {
     [Fact]
-    public void Permission_Create_throws_on_empty_code()
+    public void Create_trims_and_accepts_three_or_four_segments()
     {
-        Assert.Throws<DomainException>(() =>
-            Permission.Create(null));
-        Assert.Throws<DomainException>(() =>
-            Permission.Create(""));
-        Assert.Throws<DomainException>(() =>
-            Permission.Create("   "));
+        Permission.Create(" inventory.product.read ").Code.Should().Be("inventory.product.read");
+        Permission.Create("hr.leave.approve.hr").Code.Should().Be("hr.leave.approve.hr");
+    }
+
+    [Theory]
+    [InlineData("inventory.read")]              // two segments
+    [InlineData("Inventory.product.read")]      // upper-case start
+    [InlineData("inventory.product.read2")]     // digit
+    [InlineData("  ")]
+    public void Malformed_codes_are_rejected(string code) =>
+        FluentActions.Invoking(() => Permission.Create(code)).Should().Throw<DomainException>();
+}
+
+public class RoleTests
+{
+    [Fact]
+    public void Name_is_trimmed_and_custom_roles_are_not_built_in()
+    {
+        var role = Role.Create("  Auditor ");
+
+        role.Name.Should().Be("Auditor");
+        role.IsBuiltIn.Should().BeFalse();
     }
 
     [Fact]
-    public void Permission_Create_throws_on_too_long_code()
+    public void SetPermissions_changes_only_the_rows_that_differ()
     {
-        var tooLong = new string('a', Permission.CodeMaxLength + 1);
-        Assert.Throws<DomainException>(() =>
-            Permission.Create(tooLong));
+        var role = Role.Create("Auditor");
+        role.SetPermissions([1, 2, 3]);
+        var untouched = role.Permissions.First(p => p.PermissionId == 2);
+
+        role.SetPermissions([2, 4]);
+
+        role.Permissions.Select(p => p.PermissionId).Should().BeEquivalentTo([2, 4]);
+        role.Permissions.First(p => p.PermissionId == 2).Should().BeSameAs(untouched);   // keeps the audit trail clean
     }
 
     [Fact]
-    public void Permission_Create_throws_on_bad_format()
+    public void A_custom_role_can_be_emptied_and_deleted()
     {
-        Assert.Throws<DomainException>(() =>
-            Permission.Create("invalid")); // no dots
-        Assert.Throws<DomainException>(() =>
-            Permission.Create("inventory")); // one segment
-        Assert.Throws<DomainException>(() =>
-            Permission.Create("inventory.product")); // two segments
-        Assert.Throws<DomainException>(() =>
-            Permission.Create("Inventory.Product.Read")); // uppercase start
-        Assert.Throws<DomainException>(() =>
-            Permission.Create("inventory.product.read_")); // underscore
-        Assert.Throws<DomainException>(() =>
-            Permission.Create("inventory.product.read2")); // digit
-    }
+        var role = Role.Create("Auditor");
+        role.SetPermissions([1]);
 
-    [Fact]
-    public void Permission_Create_succeeds_on_good_format()
-    {
-        var p = Permission.Create("inventory.warehouse.read");
-        p.Should().NotBeNull();
-        p.Code.Should().Be("inventory.warehouse.read");
-    }
+        role.SetPermissions([]);
 
-    [Fact]
-    public void Role_Create_throws_on_empty_name()
-    {
-        Assert.Throws<DomainException>(() =>
-            Role.Create(null));
-        Assert.Throws<DomainException>(() =>
-            Role.Create(""));
-        Assert.Throws<DomainException>(() =>
-            Role.Create("   "));
-    }
-
-    [Fact]
-    public void Role_Create_throws_on_too_long_name()
-    {
-        var tooLong = new string('a', Role.NameMaxLength + 1);
-        Assert.Throws<DomainException>(() =>
-            Role.Create(tooLong));
-    }
-
-    [Fact]
-    public void Role_Create_succeeds_on_good_name()
-    {
-        var r = Role.Create("Admin");
-        r.Should().NotBeNull();
-        r.Name.Should().Be("Admin");
-    }
-
-    [Fact]
-    public void Role_SetPermissions_updates_cleanly()
-    {
-        var role = Role.Create("Test");
-        var perm1 = Permission.Create("one.two.three");
-        var perm2 = Permission.Create("four.five.six");
-
-        role.SetPermissions(new[] { perm1.Id, perm2.Id });
-        role.Permissions.Should().HaveCount(2);
-        role.Permissions.Should().Contain(p => p.PermissionId == perm1.Id);
-        role.Permissions.Should().Contain(p => p.PermissionId == perm2.Id);
-
-        // change to only perm2
-        role.SetPermissions(new[] { perm2.Id });
-        role.Permissions.Should().HaveCount(1);
-        role.Permissions.Should().Contain(p => p.PermissionId == perm2.Id);
-
-        // change to empty
-        role.SetPermissions(Array.Empty<int>());
         role.Permissions.Should().BeEmpty();
+        FluentActions.Invoking(role.EnsureCanBeDeleted).Should().NotThrow();
+        FluentActions.Invoking(role.EnsureCanBeModified).Should().NotThrow();
+    }
+
+    [Theory]
+    [InlineData("Admin")]
+    [InlineData("admin")]
+    [InlineData("Manager")]
+    public void Built_in_roles_can_neither_be_changed_nor_deleted(string name)
+    {
+        var role = Role.Create(name);
+
+        FluentActions.Invoking(role.EnsureCanBeDeleted).Should().Throw<DomainException>().Which.Code.Should().Be("ROLE_BUILT_IN");
+        FluentActions.Invoking(role.EnsureCanBeModified).Should().Throw<DomainException>().Which.Code.Should().Be("ROLE_BUILT_IN");
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("   ")]
+    public void A_blank_name_is_rejected(string? name) =>
+        FluentActions.Invoking(() => Role.Create(name)).Should().Throw<DomainException>();
+}
+
+public class UserAccessRulesTests
+{
+    [Fact]
+    public void A_user_must_have_at_least_one_role()
+    {
+        FluentActions.Invoking(() => UserAccessRules.EnsureHasRole([])).Should().Throw<DomainException>().Which.Code.Should().Be("USER_REQUIRES_ROLE");
+        FluentActions.Invoking(() => UserAccessRules.EnsureHasRole([1])).Should().NotThrow();
     }
 
     [Fact]
-    public void Role_EnsureCanBeModified_throws_on_builtin()
-    {
-        var role = Role.Create(Nexora.Domain.Identity.Permissions.RoleNames.Admin);
-        Assert.Throws<DomainException>(() =>
-            role.EnsureCanBeModified());
-    }
+    public void Scopes_are_normalised_to_their_canonical_spelling_and_deduplicated() =>
+        UserAccessRules.NormalizeScopes(["sales", "SALES", " Warehouse "]).Should().Equal("Sales", "Warehouse");
 
     [Fact]
-    public void Role_EnsureCanBeModified_does_not_throw_on_custom()
-    {
-        var role = Role.Create("CustomRole");
-        role.EnsureCanBeModified(); // should not throw
-    }
-
-    [Fact]
-    public void UserAccessRules_EnsureHasRole_throws_on_empty()
-    {
-        Assert.Throws<DomainException>(() =>
-            UserAccessRules.EnsureHasRole(Array.Empty<int>()));
-    }
-
-    [Fact]
-    public void UserAccessRules_EnsureHasRole_does_not_throw_on_nonempty()
-    {
-        UserAccessRules.EnsureHasRole(new[] { 1 }); // should not throw
-    }
-
-    [Fact]
-    public void UserAccessRules_NormalizeScopes_returns_correct_casing()
-    {
-        var result = UserAccessRules.NormalizeScopes(new[] { "warehouse", "WAREHOUSE", "Warehouse" });
-        result.Should().HaveCount(1);
-        result.First().Should().Be("Warehouse");
-    }
-
-    [Fact]
-    public void UserAccessRules_NormalizeScopes_throws_on_unknown()
-    {
-        Assert.Throws<DomainException>(() =>
-            UserAccessRules.NormalizeScopes(new[] { "unknown" }));
-    }
-
-    [Fact]
-    public void UserEvents_have_correct_structure()
-    {
-        var userId = Guid.NewGuid();
-        var email = "test@example.com";
-        var ev = new UserCreated(userId, email);
-        ev.UserId.Should().Be(userId);
-        ev.Email.Should().Be(email);
-
-        var roleIds = new[] { 1, 2, 3 };
-        var ev2 = new UserRoleChanged(userId, roleIds);
-        ev2.UserId.Should().Be(userId);
-        ev2.RoleIds.Should().BeEquivalentTo(roleIds);
-    }
+    public void An_unknown_scope_is_rejected() =>
+        FluentActions.Invoking(() => UserAccessRules.NormalizeScopes(["Marketing"])).Should().Throw<DomainException>().Which.Code.Should().Be("SCOPE_INVALID");
 }

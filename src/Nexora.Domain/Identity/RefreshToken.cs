@@ -51,24 +51,13 @@ public sealed class RefreshToken : Entity<Guid>
 
     public RefreshTokenState Evaluate(DateTime nowUtc, TimeSpan reuseGrace)
     {
-        // Check if expired first
-        if (nowUtc >= ExpiresAtUtc)
-            return RefreshTokenState.Expired;
-
-        // Then check revocation status
         if (RevokedAtUtc is { } revokedAt)
         {
-            if (ReplacedByTokenId is null)
-                return RefreshTokenState.Revoked;
-
-            // Special case: if grace period is zero, treat any rotation as immediate revocation
-            if (reuseGrace == TimeSpan.Zero)
-                return RefreshTokenState.Revoked;
-
+            if (ReplacedByTokenId is null) return RefreshTokenState.Revoked;
             return nowUtc - revokedAt <= reuseGrace ? RefreshTokenState.RotatedWithinGrace : RefreshTokenState.ReuseDetected;
         }
 
-        return RefreshTokenState.Active;
+        return nowUtc >= ExpiresAtUtc ? RefreshTokenState.Expired : RefreshTokenState.Active;
     }
 
     /// <summary>Redeems this token: revokes it and returns its single successor.</summary>

@@ -112,37 +112,36 @@ public static class Permissions
     /// <summary>Every code above, discovered by reflection so the list can never drift from the constants.</summary>
     public static IReadOnlyList<string> All { get; } = typeof(Permissions)
         .GetNestedTypes()
-        .Where(t => t.Name != nameof(RoleNames) && t.Name != nameof(ScopeCodes)) // Exclude non-permission types
         .SelectMany(t => t.GetFields())
         .Where(f => f is { IsLiteral: true, IsInitOnly: false } && f.FieldType == typeof(string))
         .Select(f => (string)f.GetRawConstantValue()!)
         .OrderBy(c => c, StringComparer.Ordinal)
         .ToList();
+}
 
-    public static class RoleNames
-    {
-        public const string Admin = "Admin";
-        public const string Ceo = "CEO";
-        public const string Manager = "Manager";
-        public const string Hr = "HR";
-        public const string Sales = "Sales";
-        public const string Warehouse = "Warehouse";
-        public const string Purchasing = "Purchasing";
-        public const string Finance = "Finance";
-        public const string Employee = "Employee";
+public static class RoleNames
+{
+    public const string Admin = "Admin";
+    public const string Ceo = "CEO";
+    public const string Manager = "Manager";
+    public const string Hr = "HR";
+    public const string Sales = "Sales";
+    public const string Warehouse = "Warehouse";
+    public const string Purchasing = "Purchasing";
+    public const string Finance = "Finance";
+    public const string Employee = "Employee";
 
-        public static readonly IReadOnlyList<string> BuiltIn =
-            [Admin, Ceo, Manager, Hr, Sales, Warehouse, Purchasing, Finance, Employee];
-    }
+    public static readonly IReadOnlyList<string> BuiltIn =
+        [Admin, Ceo, Manager, Hr, Sales, Warehouse, Purchasing, Finance, Employee];
+}
 
-    /// <summary>DepartmentScope values for the Manager role (identity.UserScopes.ScopeCode).</summary>
-    public static class ScopeCodes
-    {
-        public const string Sales = "Sales";
-        public const string Purchasing = "Purchasing";
-        public const string Warehouse = "Warehouse";
-        public const string Finance = "Finance";
+/// <summary>DepartmentScope values for the Manager role (identity.UserScopes.ScopeCode).</summary>
+public static class ScopeCodes
+{
+    public const string Sales = "Sales";
+    public const string Purchasing = "Purchasing";
+    public const string Warehouse = "Warehouse";
+    public const string Finance = "Finance";
 
-        public static readonly IReadOnlyList<string> Valid = [Sales, Purchasing, Warehouse, Finance];
-    }
+    public static readonly IReadOnlyList<string> Valid = [Sales, Purchasing, Warehouse, Finance];
 }

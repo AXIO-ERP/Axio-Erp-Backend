@@ -8,11 +8,6 @@ public sealed class Permission : Entity<int>, IAuditedEntity
 
     private Permission() { Code = null!; }   // EF Core only
 
-    private Permission(int id, string code) : base(id)
-    {
-        Code = code;
-    }
-
     private Permission(string code) => Code = code;
 
     public string Code { get; private set; }
@@ -28,13 +23,7 @@ public sealed class Permission : Entity<int>, IAuditedEntity
         if (!IsWellFormed(value))
             throw new DomainException("PERMISSION_CODE_INVALID", "Permission code must look like 'module.resource.action' (letters and dots only).");
 
-        // Generate a deterministic ID based on the permission code
-        int id = value.GetHashCode();
-        // Ensure it's positive (Entity Ids are typically positive)
-        if (id < 0)
-            id = -id;
-
-        return new Permission(id, value);
+        return new Permission(value);
     }
 
     /// <summary>3 or 4 dot-separated segments, each starting with a lower-case letter, e.g. hr.leave.approve.hr.</summary>

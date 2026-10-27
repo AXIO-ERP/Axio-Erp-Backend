@@ -16,8 +16,8 @@ public static class UserAccessRules
         var result = new List<string>();
         foreach (var raw in scopes)
         {
-            var match = Nexora.Domain.Identity.Permissions.ScopeCodes.Valid.FirstOrDefault(s => s.Equals(raw?.Trim(), StringComparison.OrdinalIgnoreCase))
-                ?? throw new DomainException("SCOPE_INVALID", $"Unknown department scope '{raw}'. Valid: {string.Join(", ", Nexora.Domain.Identity.Permissions.ScopeCodes.Valid)}.");
+            var match = ScopeCodes.Valid.FirstOrDefault(s => s.Equals(raw?.Trim(), StringComparison.OrdinalIgnoreCase))
+                ?? throw new DomainException("SCOPE_INVALID", $"Unknown department scope '{raw}'. Valid: {string.Join(", ", ScopeCodes.Valid)}.");
             if (!result.Contains(match)) result.Add(match);
         }
         return result;

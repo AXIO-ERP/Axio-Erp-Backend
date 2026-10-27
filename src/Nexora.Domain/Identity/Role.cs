@@ -25,7 +25,7 @@ public sealed class Role : AggregateRoot<int>, IAuditedEntity
     public string Name { get; private set; }
     public IReadOnlyCollection<RolePermission> Permissions => _permissions;
 
-    public bool IsBuiltIn => Nexora.Domain.Identity.Permissions.RoleNames.BuiltIn.Contains(Name, StringComparer.OrdinalIgnoreCase);
+    public bool IsBuiltIn => RoleNames.BuiltIn.Contains(Name, StringComparer.OrdinalIgnoreCase);
 
     public static Role Create(string? name)
     {
