@@ -13,6 +13,10 @@ using Nexora.Infrastructure;
 using Serilog;
 using Serilog.Events;
 
+using Nexora.Api.Auth;
+using Nexora.Application.Common.Interfaces;
+
+
 Log.Logger = new LoggerConfiguration().WriteTo.Console().CreateLogger();   // only until the host is built
 
 try
@@ -29,6 +33,12 @@ try
     // ── Layers (composition root) ────────────────────────────────────────────
     builder.Services.AddApplication();
     builder.Services.AddInfrastructure(builder.Configuration);
+
+        // ── Who is calling, and from where (Application asks, the Api answers) ───
+    builder.Services.AddHttpContextAccessor();
+    builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
+    builder.Services.AddScoped<IRequestContext, RequestContext>();
+
 
     // ── Web ──────────────────────────────────────────────────────────────────
     builder.Services.AddControllers(o =>
@@ -86,6 +96,11 @@ try
     app.MapControllers();
     app.MapHealthChecks("/health/live", new HealthCheckOptions { Predicate = r => r.Tags.Contains("live") });
     app.MapHealthChecks("/health/ready", new HealthCheckOptions { Predicate = r => r.Tags.Contains("ready") });
+
+    // Development convenience: create permissions, built-in roles and demo users (idempotent).
+    if (app.Environment.IsDevelopment() && app.Configuration.GetValue<bool>("Seeding:Enabled"))
+        await app.Services.SeedIdentityAsync();
+
 
     app.Run();
 }

@@ -1,13 +1,24 @@
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using Nexora.Application.Audit;
 using Nexora.Application.Common.Interfaces;
+using Nexora.Application.Identity;
+using Nexora.Application.Identity.Abstractions;
 using Nexora.Application.Inventory.Abstractions;
+using Nexora.Infrastructure.Caching;
+using Nexora.Infrastructure.Identity;
 using Nexora.Infrastructure.Persistence.Common;
+using Nexora.Infrastructure.Persistence.Identity;
+using Nexora.Infrastructure.Persistence.Identity.Queries;
+using Nexora.Infrastructure.Persistence.Identity.Repositories;
 using Nexora.Infrastructure.Persistence.Inventory;
 using Nexora.Infrastructure.Persistence.Inventory.Queries;
 using Nexora.Infrastructure.Persistence.Inventory.Repositories;
+using Nexora.Infrastructure.Persistence.Platform;
+using StackExchange.Redis;
 
 namespace Nexora.Infrastructure;
 
@@ -22,8 +33,9 @@ public static class DependencyInjection
 
         services.AddSingleton(TimeProvider.System);
         services.AddScoped<IDomainEventDispatcher, DomainEventDispatcher>();
+        services.AddScoped<AuditTrail>();                                  // the audit-row builder every module context uses
 
-        // ── Inventory module ────────────────────────────────────────────────
+        // ── Inventory module (Week 1) ───────────────────────────────────────
         services.AddDbContext<InventoryDbContext>(options => options.UseSqlServer(connectionString, sql =>
         {
             sql.MigrationsHistoryTable("__EFMigrationsHistory", InventoryDbContext.Schema);
@@ -33,6 +45,90 @@ public static class DependencyInjection
         services.AddScoped<IWarehouseRepository, WarehouseRepository>();
         services.AddScoped<IWarehouseQueries, WarehouseQueries>();
 
+        // ── Platform (audit.AuditLogs) ──────────────────────────────────────
+        services.AddDbContext<PlatformDbContext>(options => options.UseSqlServer(connectionString, sql =>
+        {
+            sql.MigrationsHistoryTable("__EFMigrationsHistory", PlatformDbContext.Schema);
+            sql.EnableRetryOnFailure();
+        }));
+        services.AddScoped<IAuditLogQueries, AuditLogQueries>();
+
+        // ── Identity module (Week 2) ────────────────────────────────────────
+        // NO EnableRetryOnFailure here, on purpose: SaveChangesPipeline opens an explicit transaction when it audits a
+        // new Role or Permission, and EF forbids explicit transactions together with a retrying execution strategy.
+        services.AddDbContext<AppIdentityDbContext>(options => options.UseSqlServer(connectionString, sql =>
+            sql.MigrationsHistoryTable("__EFMigrationsHistory", AppIdentityDbContext.Schema)));
+        services.AddScoped<IIdentityUnitOfWork>(sp => sp.GetRequiredService<AppIdentityDbContext>());
+
+        // Identity manages users and credentials ONLY (design 4.3). Roles and permissions are Nexora's own tables.
+        services.AddIdentityCore<ApplicationUser>(o =>
+            {
+                // Design 13.2: length >= 10 and mixed character classes. Configured here, not hand-rolled.
+                o.Password.RequiredLength = 10;
+                o.Password.RequireDigit = true;
+                o.Password.RequireLowercase = true;
+                o.Password.RequireUppercase = true;
+                o.Password.RequireNonAlphanumeric = true;
+
+                // Design 31.1 says "N failed attempts" without fixing N: 5 attempts / 15 minutes is a recommended choice.
+                o.Lockout.AllowedForNewUsers = true;
+                o.Lockout.MaxFailedAccessAttempts = 5;
+                o.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
+
+                o.User.RequireUniqueEmail = true;
+            })
+            .AddEntityFrameworkStores<AppIdentityDbContext>();
+
+        services.AddScoped<IUserRepository, UserRepository>();
+        services.AddScoped<IRoleRepository, RoleRepository>();
+        services.AddScoped<IPermissionRepository, PermissionRepository>();
+        services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
+        services.AddScoped<IIdentityQueries, IdentityQueries>();
+        services.AddScoped<IPermissionChecker, PermissionChecker>();
+
+        var auth = configuration.GetSection("Auth").Get<AuthSettings>() ?? new AuthSettings();
+        services.AddSingleton(auth);
+
+        var jwt = configuration.GetSection("Jwt").Get<JwtOptions>() ?? new JwtOptions();
+        if (jwt.SigningKey.Length < 32)
+            throw new InvalidOperationException(
+                "Jwt:SigningKey must be at least 32 characters. Run: dotnet user-secrets set \"Jwt:SigningKey\" \"<random 48+ characters>\"");
+        services.AddSingleton(jwt);
+        services.AddSingleton<ITokenService, TokenService>();
+
+        // ── Redis cache (Day 5). No connection string = no cache: everything still works, just slower. ──
+        var redisConnection = configuration.GetConnectionString("Redis");
+        if (!string.IsNullOrWhiteSpace(redisConnection))
+        {
+            services.AddSingleton<IConnectionMultiplexer>(_ =>
+            {
+                var options = ConfigurationOptions.Parse(redisConnection);   // accepts "localhost:6379" and full option strings
+                options.AbortOnConnectFail = false;      // start even when Redis is down, and keep reconnecting in the background
+                options.ConnectTimeout = 1000;
+                options.SyncTimeout = 500;
+                options.AsyncTimeout = 500;              // a dead Redis must cost milliseconds, not seconds, per request
+                return ConnectionMultiplexer.Connect(options);
+            });
+            services.AddSingleton<ICacheService, RedisCacheService>();
+        }
+        else
+        {
+            services.AddSingleton<ICacheService, NullCacheService>();
+        }
+
+        // Placeholder until the HR module (Week 8) owns the Employee ↔ User link. TryAdd = "only if nobody registered one already".
+        services.TryAddScoped<IEmployeeIdResolver, NullEmployeeIdResolver>();
+
+        services.AddSingleton(configuration.GetSection("Seeding").Get<SeedingOptions>() ?? new SeedingOptions());
+        services.AddScoped<IdentityDataSeeder>();
+
         return services;
+    }
+
+    /// <summary>Runs the idempotent identity seeder. Call it after migrations, from Program.cs (dev) or the test factory.</summary>
+    public static async Task SeedIdentityAsync(this IServiceProvider services, CancellationToken ct = default)
+    {
+        await using var scope = services.CreateAsyncScope();
+        await scope.ServiceProvider.GetRequiredService<IdentityDataSeeder>().SeedAsync(ct);
     }
 }

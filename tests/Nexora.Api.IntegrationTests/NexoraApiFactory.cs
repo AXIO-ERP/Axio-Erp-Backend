@@ -20,6 +20,9 @@ public sealed class NexoraApiFactory : WebApplicationFactory<Program>, IAsyncLif
         builder.UseEnvironment("Testing");
         // UseSetting (not ConfigureAppConfiguration): Program.cs reads the connection string eagerly while building.
         builder.UseSetting("ConnectionStrings:Default", _sql.GetConnectionString());
+
+         builder.UseSetting("Jwt:SigningKey", "week-1-tests-only-signing-key-0123456789abcdef");   // ≥ 32 chars
+
     }
 
     public async Task InitializeAsync()
