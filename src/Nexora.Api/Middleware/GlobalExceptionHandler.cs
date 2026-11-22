@@ -44,9 +44,11 @@ public sealed class GlobalExceptionHandler(ILogger<GlobalExceptionHandler> logge
             BadHttpRequestException b => (b.StatusCode, new ApiError("BAD_REQUEST", "The request could not be processed.", null, traceId)),
             NotFoundException n => (404, new ApiError("NOT_FOUND", n.Message, null, traceId)),
             ForbiddenException f => (403, new ApiError("FORBIDDEN", f.Message, null, traceId)),
+            UnauthorizedException u => (401, new ApiError(u.Code, u.Message, null, traceId)),
             ConflictException c => (409, new ApiError(c.Code, c.Message, null, traceId)),     // includes ConcurrencyConflictException
             DomainException d => (422, new ApiError(d.Code, d.Message, null, traceId)),
             _ => (500, new ApiError("INTERNAL_ERROR", "An unexpected error occurred.", null, traceId))
+            
         };
     }
 }
