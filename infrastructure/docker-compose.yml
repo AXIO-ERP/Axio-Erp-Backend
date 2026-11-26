@@ -27,8 +27,21 @@ services:
       SEQ_FIRSTRUN_NOAUTHENTICATION: "true"  # dev only
     ports:
       - "5341:80"                            # UI and ingestion
+
     volumes:
       - seq-data:/data
+
+  redis:
+    image: redis:7-alpine
+    container_name: nexora-redis
+    command: ["redis-server", "--save", "", "--appendonly", "no"]   # a cache: nothing is written to disk
+    ports:
+      - "127.0.0.1:6379:6379"                                       # reachable from your machine only
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
 
 volumes:
   sqlserver-data:

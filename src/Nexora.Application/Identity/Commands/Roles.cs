@@ -61,18 +61,57 @@ public sealed class CreateRoleCommandHandler(IRoleRepository roles, IPermissionR
 public sealed record SetRolePermissionsCommand(int RoleId, IReadOnlyList<string> PermissionCodes) : ICommand<RoleDto>;
 
 public sealed class SetRolePermissionsCommandHandler(
-    IRoleRepository roles, IPermissionRepository permissions, IPermissionChecker checker, IIdentityUnitOfWork uow, IIdentityQueries queries)
+    IRoleRepository roles,
+    IPermissionRepository permissions,
+    IPermissionChecker checker,
+    IIdentityUnitOfWork uow,
+    IIdentityQueries queries,
+    IAuditScope auditScope)
     : IRequestHandler<SetRolePermissionsCommand, RoleDto>
 {
     public async Task<RoleDto> Handle(SetRolePermissionsCommand command, CancellationToken ct)
     {
-        var role = await roles.GetByIdAsync(command.RoleId, ct) ?? throw new NotFoundException("Role", command.RoleId);
-        role.EnsureCanBeModified();                                  // built-in roles are code-owned
+        var role = await roles.GetByIdAsync(command.RoleId, ct)
+            ?? throw new NotFoundException("Role", command.RoleId);
 
-        role.SetPermissions(await PermissionCodes.ResolveAsync(permissions, command.PermissionCodes, ct));
+        role.EnsureCanBeModified();
+
+        // Read the current permission codes before changing the aggregate.
+        var current = await queries.GetRoleAsync(role.Id, ct)
+            ?? throw new NotFoundException("Role", role.Id);
+
+        // Resolve and validate the requested permission codes.
+        var permissionIds = await PermissionCodes.ResolveAsync(
+            permissions, command.PermissionCodes, ct);
+
+        var oldCodes = current.Permissions
+            .Order(StringComparer.Ordinal)
+            .ToArray();
+
+        var newCodes = command.PermissionCodes
+            .Distinct(StringComparer.Ordinal)
+            .Order(StringComparer.Ordinal)
+            .ToArray();
+
+        var changed = !oldCodes.SequenceEqual(newCodes, StringComparer.Ordinal);
+
+        role.SetPermissions(permissionIds);
+
+        // Record the business-level audit entry against the Role itself.
+        if (changed)
+        {
+            auditScope.Record(
+                entityType: "Role",
+                entityId: role.Id.ToString(),
+                oldValues: new { PermissionCodes = oldCodes },
+                newValues: new { PermissionCodes = newCodes },
+                action: "Role.PermissionsChanged");
+        }
 
         await uow.SaveChangesAsync(ct);
-        await checker.InvalidateRoleAsync(role.Id, ct);              // every holder of this role re-resolves on the next request
+
+        await checker.InvalidateRoleAsync(role.Id, ct);
+
         return (await queries.GetRoleAsync(role.Id, ct))!;
     }
 }
