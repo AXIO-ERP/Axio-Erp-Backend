@@ -1,15 +1,20 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
-
 using FluentAssertions;
+using Nexora.Domain.Identity;
 
 namespace Nexora.Api.IntegrationTests;
 
 [Collection("api")]
-public sealed class WarehouseEndpointsTests(NexoraApiFactory factory)
+public sealed class WarehouseEndpointsTests(NexoraApiFactory factory) : IAsyncLifetime
 {
-    private readonly HttpClient _client = factory.CreateClient();
+    private Session _manager = null!;
+    private HttpClient _client => _manager.Client;
+
+    // Week 2: every call now needs a token. A Manager with the Warehouse scope may create and read warehouses (PRD matrix).
+    public async Task InitializeAsync() => _manager = await factory.SignedInAsync(RoleNames.Manager, ScopeCodes.Warehouse);
+    public Task DisposeAsync() { _manager.Dispose(); return Task.CompletedTask; }
 
     private static string NewCode() => "T" + Guid.NewGuid().ToString("N")[..10];
 
@@ -79,9 +84,30 @@ public sealed class WarehouseEndpointsTests(NexoraApiFactory factory)
     }
 
     [Fact]
-    public async Task Ready_health_check_is_healthy()
+    public async Task Ready_health_check_is_healthy_without_a_token()
     {
-        var response = await _client.GetAsync("/health/ready");
+        var response = await factory.NewClient().GetAsync("/health/ready");
         response.StatusCode.Should().Be(HttpStatusCode.OK);
+        (await response.Content.ReadAsStringAsync()).Should().Be("Healthy");
+    }
+
+    // ── New in Week 2 ────────────────────────────────────────────────────────────────────────
+
+    [Fact]
+    public async Task Without_a_token_every_warehouse_endpoint_returns_401()
+    {
+        var anonymous = factory.NewClient();
+
+        (await anonymous.GetAsync("/api/v1/warehouses")).StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+        (await anonymous.PostAsJsonAsync("/api/v1/warehouses", new { code = NewCode(), name = "No" })).StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+    }
+
+    [Fact]
+    public async Task A_storekeeper_can_read_but_not_create_warehouses()
+    {
+        using var storekeeper = await factory.SignedInAsync(RoleNames.Warehouse);
+
+        (await storekeeper.Client.GetAsync("/api/v1/warehouses")).StatusCode.Should().Be(HttpStatusCode.OK);
+        (await storekeeper.Client.PostAsJsonAsync("/api/v1/warehouses", new { code = NewCode(), name = "Nope" })).StatusCode.Should().Be(HttpStatusCode.Forbidden);
     }
 }
