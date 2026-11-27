@@ -7,8 +7,8 @@ using Nexora.Infrastructure.Persistence.Common;
 
 namespace Nexora.Infrastructure.Persistence.Inventory;
 
-public sealed class InventoryDbContext(DbContextOptions<InventoryDbContext> options, IDomainEventDispatcher dispatcher)
-    : ModuleDbContext(options, dispatcher), IInventoryUnitOfWork
+public sealed class InventoryDbContext(DbContextOptions<InventoryDbContext> options, IDomainEventDispatcher dispatcher, AuditTrail audit)
+    : ModuleDbContext(options, dispatcher, audit), IInventoryUnitOfWork
 {
     public const string Schema = "inventory";
 

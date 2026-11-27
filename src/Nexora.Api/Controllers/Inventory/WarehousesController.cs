@@ -10,6 +10,9 @@ using Nexora.Application.Common.Models;
 using Nexora.Application.Inventory.Commands;
 using Nexora.Application.Inventory.Queries;
 
+using Nexora.Api.Auth;
+using P = Nexora.Domain.Identity.Permissions;
+
 namespace Nexora.Api.Controllers.Inventory;
 
 [ApiController]
@@ -17,8 +20,8 @@ namespace Nexora.Api.Controllers.Inventory;
 [Route("api/v{version:apiVersion}/warehouses")]
 public sealed class WarehousesController(ISender sender) : ControllerBase
 {
-    // Week 2: [Authorize(Policy = "inventory.warehouse.create")]
     [HttpPost]
+    [HasPermission(P.Inventory.WarehouseCreate)]
     [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status201Created)]
     [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status400BadRequest)]
     [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status409Conflict)]
@@ -29,14 +32,15 @@ public sealed class WarehousesController(ISender sender) : ControllerBase
         return CreatedAtAction(nameof(GetById), new { version = "1", id = warehouse.Id }, warehouse);
     }
 
-    // Week 2: [Authorize(Policy = "inventory.warehouse.read")]
     [HttpGet("{id:guid}")]
+    [HasPermission(P.Inventory.WarehouseRead)]
     [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status404NotFound)]
     public async Task<IActionResult> GetById(Guid id, CancellationToken ct) =>
         Ok(await sender.Send(new GetWarehouseByIdQuery(id), ct));
 
     [HttpGet]
+    [HasPermission(P.Inventory.WarehouseRead)]
     [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status200OK)]
     public async Task<IActionResult> List(
         [FromQuery] int page = 1,
