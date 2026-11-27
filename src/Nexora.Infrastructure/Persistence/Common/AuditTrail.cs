@@ -21,7 +21,11 @@ internal sealed class AuditCapture
     {
         foreach (var (entry, row) in _deferred)
         {
-            row.CompleteEntityId(AuditDiff.KeyOf(entry));
+            var entityId = AuditDiff.KeyOf(entry);
+
+            var newValues = JsonSerializer.Serialize(AuditDiff.CurrentValues(entry));
+
+            row.Complete(entityId, newValues);
             context.Set<AuditLog>().Add(row);
         }
     }

@@ -61,5 +61,24 @@ internal static class AuditDiff
         var name = entry.Metadata.ClrType.Name;
         return name == "ApplicationUser" ? "User" : name;        // the API speaks of "User", not of the Identity class
     }
+
+    public static IReadOnlyDictionary<string, object?> CurrentValues(
+    EntityEntry entry)
+{
+    var values = new SortedDictionary<string, object?>(
+        StringComparer.Ordinal);
+
+    foreach (var property in entry.Properties)
+    {
+        var name = property.Metadata.Name;
+
+        if (Ignored.Contains(name))
+            continue;
+
+        values[name] = property.CurrentValue;
+    }
+
+    return values;
+}
 }
 

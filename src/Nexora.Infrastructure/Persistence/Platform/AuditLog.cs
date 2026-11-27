@@ -29,6 +29,14 @@ public sealed class AuditLog
 
     /// <summary>Only for rows written before the audited entity's database-generated key existed.</summary>
     internal void CompleteEntityId(string entityId) => EntityId = entityId;
+
+    internal void Complete(string entityId, string? newValues)
+    {
+        EntityId = entityId;
+        NewValues = newValues;
+        
+    }
+
 }
 
 /// <summary>Minimal stand-in for identity.Users so the audit table can declare its foreign key without Platform knowing Identity's classes.</summary>
