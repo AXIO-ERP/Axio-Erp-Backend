@@ -1,16 +1,20 @@
 using System.Threading.RateLimiting;
+
 using Asp.Versioning;
+
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.OpenApi.Models;
+
 using Nexora.Api.Auth;
 using Nexora.Api.Common;
 using Nexora.Api.Middleware;
 using Nexora.Application;
 using Nexora.Application.Common.Interfaces;
 using Nexora.Infrastructure;
+
 using Serilog;
 using Serilog.Events;
 
@@ -88,7 +92,9 @@ try
         o.SwaggerDoc("v1", new OpenApiInfo { Title = "Nexora API", Version = "v1" });
         o.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
         {
-            Type = SecuritySchemeType.Http, Scheme = "bearer", BearerFormat = "JWT",
+            Type = SecuritySchemeType.Http,
+            Scheme = "bearer",
+            BearerFormat = "JWT",
             Description = "Paste the accessToken returned by POST /api/v1/auth/login."
         });
         o.AddSecurityRequirement(new OpenApiSecurityRequirement

@@ -1,8 +1,11 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
+
 using FluentAssertions;
+
 using Nexora.Domain.Identity;
+
 using P = Nexora.Domain.Identity.Permissions;
 
 namespace Nexora.Api.IntegrationTests;
@@ -14,20 +17,20 @@ public sealed class RbacEndpointsTests(NexoraApiFactory factory)
     // Each row: who (role + optional Manager scope) calls what, and which status the permission model must produce.
 
     [Theory]
-    [InlineData(RoleNames.Admin,      "",                 "GET",  "/api/v1/users",       HttpStatusCode.OK)]
-    [InlineData(RoleNames.Admin,      "",                 "GET",  "/api/v1/audit-logs",  HttpStatusCode.OK)]
-    [InlineData(RoleNames.Admin,      "",                 "GET",  "/api/v1/warehouses",  HttpStatusCode.Forbidden)]   // Admin administers the system, not the stock
-    [InlineData(RoleNames.Ceo,        "",                 "GET",  "/api/v1/users",       HttpStatusCode.Forbidden)]
-    [InlineData(RoleNames.Ceo,        "",                 "GET",  "/api/v1/audit-logs",  HttpStatusCode.Forbidden)]
-    [InlineData(RoleNames.Employee,   "",                 "GET",  "/api/v1/warehouses",  HttpStatusCode.Forbidden)]
-    [InlineData(RoleNames.Sales,      "",                 "GET",  "/api/v1/warehouses",  HttpStatusCode.Forbidden)]
-    [InlineData(RoleNames.Finance,    "",                 "GET",  "/api/v1/warehouses",  HttpStatusCode.Forbidden)]
-    [InlineData(RoleNames.Warehouse,  "",                 "GET",  "/api/v1/warehouses",  HttpStatusCode.OK)]
-    [InlineData(RoleNames.Warehouse,  "",                 "POST", "/api/v1/warehouses",  HttpStatusCode.Forbidden)]   // read-only: creating warehouses is the Manager's job
-    [InlineData(RoleNames.Manager,    "",                 "GET",  "/api/v1/warehouses",  HttpStatusCode.Forbidden)]   // a Manager without a scope manages nothing
-    [InlineData(RoleNames.Manager,    ScopeCodes.Sales,   "GET",  "/api/v1/warehouses",  HttpStatusCode.Forbidden)]   // wrong department
-    [InlineData(RoleNames.Manager,    ScopeCodes.Warehouse, "GET",  "/api/v1/warehouses", HttpStatusCode.OK)]
-    [InlineData(RoleNames.Manager,    ScopeCodes.Warehouse, "POST", "/api/v1/warehouses", HttpStatusCode.Created)]
+    [InlineData(RoleNames.Admin, "", "GET", "/api/v1/users", HttpStatusCode.OK)]
+    [InlineData(RoleNames.Admin, "", "GET", "/api/v1/audit-logs", HttpStatusCode.OK)]
+    [InlineData(RoleNames.Admin, "", "GET", "/api/v1/warehouses", HttpStatusCode.Forbidden)]   // Admin administers the system, not the stock
+    [InlineData(RoleNames.Ceo, "", "GET", "/api/v1/users", HttpStatusCode.Forbidden)]
+    [InlineData(RoleNames.Ceo, "", "GET", "/api/v1/audit-logs", HttpStatusCode.Forbidden)]
+    [InlineData(RoleNames.Employee, "", "GET", "/api/v1/warehouses", HttpStatusCode.Forbidden)]
+    [InlineData(RoleNames.Sales, "", "GET", "/api/v1/warehouses", HttpStatusCode.Forbidden)]
+    [InlineData(RoleNames.Finance, "", "GET", "/api/v1/warehouses", HttpStatusCode.Forbidden)]
+    [InlineData(RoleNames.Warehouse, "", "GET", "/api/v1/warehouses", HttpStatusCode.OK)]
+    [InlineData(RoleNames.Warehouse, "", "POST", "/api/v1/warehouses", HttpStatusCode.Forbidden)]   // read-only: creating warehouses is the Manager's job
+    [InlineData(RoleNames.Manager, "", "GET", "/api/v1/warehouses", HttpStatusCode.Forbidden)]   // a Manager without a scope manages nothing
+    [InlineData(RoleNames.Manager, ScopeCodes.Sales, "GET", "/api/v1/warehouses", HttpStatusCode.Forbidden)]   // wrong department
+    [InlineData(RoleNames.Manager, ScopeCodes.Warehouse, "GET", "/api/v1/warehouses", HttpStatusCode.OK)]
+    [InlineData(RoleNames.Manager, ScopeCodes.Warehouse, "POST", "/api/v1/warehouses", HttpStatusCode.Created)]
     public async Task Permission_matrix(string role, string scope, string method, string url, HttpStatusCode expected)
     {
         var scopes = scope.Length == 0 ? Array.Empty<string>() : new[] { scope };
@@ -128,7 +131,9 @@ public sealed class RbacEndpointsTests(NexoraApiFactory factory)
 
         var response = await admin.Client.PostAsJsonAsync("/api/v1/users", new
         {
-            email = existing.Email.ToUpperInvariant(), fullName = "Twin", password = NexoraApiFactory.UserPassword,
+            email = existing.Email.ToUpperInvariant(),
+            fullName = "Twin",
+            password = NexoraApiFactory.UserPassword,
             roleIds = new[] { await factory.RoleIdAsync(admin.Client, RoleNames.Employee) }
         });
 
@@ -143,7 +148,9 @@ public sealed class RbacEndpointsTests(NexoraApiFactory factory)
 
         var response = await admin.Client.PostAsJsonAsync("/api/v1/users", new
         {
-            email = $"weak.{Guid.NewGuid():N}@nexora.test", fullName = "Weak", password = "password",
+            email = $"weak.{Guid.NewGuid():N}@nexora.test",
+            fullName = "Weak",
+            password = "password",
             roleIds = new[] { await factory.RoleIdAsync(admin.Client, RoleNames.Employee) }
         });
 
@@ -160,7 +167,10 @@ public sealed class RbacEndpointsTests(NexoraApiFactory factory)
 
         var response = await admin.Client.PostAsJsonAsync("/api/v1/users", new
         {
-            email = $"norole.{Guid.NewGuid():N}@nexora.test", fullName = "No Role", password = NexoraApiFactory.UserPassword, roleIds = Array.Empty<int>()
+            email = $"norole.{Guid.NewGuid():N}@nexora.test",
+            fullName = "No Role",
+            password = NexoraApiFactory.UserPassword,
+            roleIds = Array.Empty<int>()
         });
 
         response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
@@ -190,7 +200,10 @@ public sealed class RbacEndpointsTests(NexoraApiFactory factory)
         var email = $"custom.{Guid.NewGuid():N}@nexora.test";
         var response = await admin.Client.PostAsJsonAsync("/api/v1/users", new
         {
-            email, fullName = "Custom Role User", password = NexoraApiFactory.UserPassword, roleIds = new[] { roleId }
+            email,
+            fullName = "Custom Role User",
+            password = NexoraApiFactory.UserPassword,
+            roleIds = new[] { roleId }
         });
         response.StatusCode.Should().Be(HttpStatusCode.Created);
         return new TestUser((await response.ReadJsonAsync()).GetProperty("data").GetProperty("id").GetGuid(), email, NexoraApiFactory.UserPassword);

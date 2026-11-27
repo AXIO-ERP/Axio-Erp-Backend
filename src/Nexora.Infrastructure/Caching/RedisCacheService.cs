@@ -1,6 +1,9 @@
 using System.Text.Json;
+
 using Microsoft.Extensions.Logging;
+
 using Nexora.Application.Common.Interfaces;
+
 using StackExchange.Redis;
 
 namespace Nexora.Infrastructure.Caching;
@@ -50,4 +53,3 @@ public sealed class RedisCacheService(IConnectionMultiplexer redis, ILogger<Redi
         }
     }
 }
-

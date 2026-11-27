@@ -1,5 +1,7 @@
 using FluentAssertions;
+
 using MediatR;
+
 using Nexora.Application.Common.Auditing;
 using Nexora.Application.Common.Behaviors;
 using Nexora.Application.Common.Exceptions;

@@ -1,8 +1,11 @@
 using FluentValidation;
+
 using MediatR;
+
 using Nexora.Application.Common.Messaging;
 using Nexora.Application.Common.Models;
 using Nexora.Application.Common.Security;
+
 using P = Nexora.Domain.Identity.Permissions;
 
 namespace Nexora.Application.Audit.Queries;

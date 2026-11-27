@@ -1,7 +1,9 @@
 using System.Text;
+
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.IdentityModel.Tokens;
+
 using Nexora.Api.Common;
 using Nexora.Infrastructure.Identity;
 
@@ -19,8 +21,10 @@ public static class AuthenticationSetup
                 options.MapInboundClaims = false;                       // keep "sub" and "role" as they are in the token
                 options.TokenValidationParameters = new TokenValidationParameters
                 {
-                    ValidateIssuer = true, ValidIssuer = jwt.Issuer,
-                    ValidateAudience = true, ValidAudience = jwt.Audience,
+                    ValidateIssuer = true,
+                    ValidIssuer = jwt.Issuer,
+                    ValidateAudience = true,
+                    ValidAudience = jwt.Audience,
                     ValidateIssuerSigningKey = true,
                     IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwt.SigningKey)),
                     ValidAlgorithms = [SecurityAlgorithms.HmacSha256],  // refuse "alg": "none" and algorithm-confusion tricks

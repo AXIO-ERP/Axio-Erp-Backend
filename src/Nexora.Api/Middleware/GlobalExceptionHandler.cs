@@ -48,7 +48,7 @@ public sealed class GlobalExceptionHandler(ILogger<GlobalExceptionHandler> logge
             ConflictException c => (409, new ApiError(c.Code, c.Message, null, traceId)),     // includes ConcurrencyConflictException
             DomainException d => (422, new ApiError(d.Code, d.Message, null, traceId)),
             _ => (500, new ApiError("INTERNAL_ERROR", "An unexpected error occurred.", null, traceId))
-            
+
         };
     }
 }

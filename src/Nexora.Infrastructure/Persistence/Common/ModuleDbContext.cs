@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+
 using Nexora.Application.Common.Interfaces;
 
 namespace Nexora.Infrastructure.Persistence.Common;

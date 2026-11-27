@@ -28,6 +28,9 @@ public sealed class RefreshCookie(Microsoft.Extensions.Options.IOptions<RefreshC
     public void Clear(HttpResponse response) =>
         response.Cookies.Delete(_settings.Name, new CookieOptions
         {
-            HttpOnly = true, Secure = _settings.Secure, SameSite = SameSiteMode.Strict, Path = _settings.Path
+            HttpOnly = true,
+            Secure = _settings.Secure,
+            SameSite = SameSiteMode.Strict,
+            Path = _settings.Path
         });
 }

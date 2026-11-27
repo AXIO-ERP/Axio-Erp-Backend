@@ -1,7 +1,9 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
+
 using FluentAssertions;
+
 using Nexora.Domain.Identity;
 
 namespace Nexora.Api.IntegrationTests;
@@ -121,4 +123,3 @@ public sealed class AuditEndpointsTests(NexoraApiFactory factory)
         return (await response.ReadJsonAsync()).GetProperty("data").GetProperty("id").GetInt32();
     }
 }
-

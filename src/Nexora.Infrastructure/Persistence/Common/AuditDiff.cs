@@ -1,4 +1,5 @@
 using System.Globalization;
+
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
 
@@ -64,21 +65,20 @@ internal static class AuditDiff
 
     public static IReadOnlyDictionary<string, object?> CurrentValues(
     EntityEntry entry)
-{
-    var values = new SortedDictionary<string, object?>(
-        StringComparer.Ordinal);
-
-    foreach (var property in entry.Properties)
     {
-        var name = property.Metadata.Name;
+        var values = new SortedDictionary<string, object?>(
+            StringComparer.Ordinal);
 
-        if (Ignored.Contains(name))
-            continue;
+        foreach (var property in entry.Properties)
+        {
+            var name = property.Metadata.Name;
 
-        values[name] = property.CurrentValue;
+            if (Ignored.Contains(name))
+                continue;
+
+            values[name] = property.CurrentValue;
+        }
+
+        return values;
     }
-
-    return values;
 }
-}
-

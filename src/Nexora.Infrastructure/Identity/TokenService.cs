@@ -1,6 +1,8 @@
 using System.Text;
+
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
+
 using Nexora.Application.Identity;
 using Nexora.Application.Identity.Abstractions;
 

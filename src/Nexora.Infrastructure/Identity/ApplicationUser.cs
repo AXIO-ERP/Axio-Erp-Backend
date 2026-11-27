@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Identity;
+
 using Nexora.Domain.Common;
 using Nexora.Domain.Identity;
 using Nexora.Domain.Identity.Events;
@@ -113,4 +114,3 @@ public sealed class ApplicationUser : IdentityUser<Guid>, IHasDomainEvents, IAud
         ModifiedAtUtc = nowUtc;
     }
 }
-

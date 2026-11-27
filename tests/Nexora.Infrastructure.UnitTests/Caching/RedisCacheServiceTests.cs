@@ -1,6 +1,9 @@
 using FluentAssertions;
+
 using Microsoft.Extensions.Logging.Abstractions;
+
 using Nexora.Infrastructure.Caching;
+
 using StackExchange.Redis;
 
 namespace Nexora.Infrastructure.UnitTests.Caching;

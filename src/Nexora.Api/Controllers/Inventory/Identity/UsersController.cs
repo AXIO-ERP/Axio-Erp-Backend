@@ -1,12 +1,16 @@
 using Asp.Versioning;
+
 using MediatR;
+
 using Microsoft.AspNetCore.Mvc;
+
 using Nexora.Api.Auth;
 using Nexora.Api.Common;
 using Nexora.Api.Contracts.Identity;
 using Nexora.Application.Common.Models;
 using Nexora.Application.Identity.Commands;
 using Nexora.Application.Identity.Queries;
+
 using P = Nexora.Domain.Identity.Permissions;
 
 namespace Nexora.Api.Controllers.Identity;

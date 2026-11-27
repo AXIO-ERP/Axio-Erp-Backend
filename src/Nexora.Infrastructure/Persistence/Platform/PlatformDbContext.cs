@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+
 using Nexora.Application.Common.Interfaces;
 using Nexora.Infrastructure.Persistence.Common;
 
@@ -32,4 +33,3 @@ public sealed class PlatformDbContext(DbContextOptions<PlatformDbContext> option
             .HasOne<UserRef>().WithMany().HasForeignKey(a => a.UserId).OnDelete(DeleteBehavior.NoAction);
     }
 }
-

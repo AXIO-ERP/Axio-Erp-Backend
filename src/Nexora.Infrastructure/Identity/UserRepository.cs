@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+
 using Nexora.Application.Identity.Abstractions;
 using Nexora.Infrastructure.Persistence.Identity;
 
@@ -127,4 +128,3 @@ internal sealed class UserRepository(UserManager<ApplicationUser> userManager, A
             roles.Order(StringComparer.Ordinal).ToList(), scopes.Order(StringComparer.Ordinal).ToList());
     }
 }
-

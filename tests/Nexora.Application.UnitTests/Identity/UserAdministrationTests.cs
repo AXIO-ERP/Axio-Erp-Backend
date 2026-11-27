@@ -1,4 +1,5 @@
 using FluentAssertions;
+
 using Nexora.Application.Common.Auditing;
 using Nexora.Application.Common.Exceptions;
 using Nexora.Application.Common.Models;

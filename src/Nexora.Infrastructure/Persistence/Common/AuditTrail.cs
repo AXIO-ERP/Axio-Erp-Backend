@@ -1,6 +1,8 @@
 using System.Text.Json;
+
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
+
 using Nexora.Application.Common.Auditing;
 using Nexora.Application.Common.Interfaces;
 using Nexora.Domain.Common;
@@ -83,4 +85,3 @@ public sealed class AuditTrail(IAuditScope scope, ICurrentUserService currentUse
 
     private static string? Serialize(object? values) => values is null ? null : JsonSerializer.Serialize(values);
 }
-

@@ -1,5 +1,7 @@
 using System.Reflection;
+
 using MediatR;
+
 using Nexora.Application.Common.Exceptions;
 using Nexora.Application.Common.Interfaces;
 using Nexora.Application.Common.Security;

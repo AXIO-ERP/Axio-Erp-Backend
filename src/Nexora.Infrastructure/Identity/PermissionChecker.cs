@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+
 using Nexora.Application.Common.Interfaces;
 using Nexora.Application.Identity;
 using Nexora.Application.Identity.Abstractions;

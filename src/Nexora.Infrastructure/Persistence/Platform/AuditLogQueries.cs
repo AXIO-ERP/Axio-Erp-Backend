@@ -1,5 +1,7 @@
 using System.Text.Json;
+
 using Microsoft.EntityFrameworkCore;
+
 using Nexora.Application.Audit;
 using Nexora.Application.Common.Models;
 
@@ -12,10 +14,10 @@ internal sealed class AuditLogQueries(PlatformDbContext db) : IAuditLogQueries
         var query = db.AuditLogs.AsNoTracking().AsQueryable();
 
         if (filter.EntityType is not null) query = query.Where(a => a.EntityType == filter.EntityType);
-        if (filter.EntityId is not null)   query = query.Where(a => a.EntityId == filter.EntityId);
-        if (filter.UserId is not null)     query = query.Where(a => a.UserId == filter.UserId);
-        if (filter.FromUtc is not null)    query = query.Where(a => a.TimestampUtc >= filter.FromUtc);
-        if (filter.ToUtc is not null)      query = query.Where(a => a.TimestampUtc <= filter.ToUtc);
+        if (filter.EntityId is not null) query = query.Where(a => a.EntityId == filter.EntityId);
+        if (filter.UserId is not null) query = query.Where(a => a.UserId == filter.UserId);
+        if (filter.FromUtc is not null) query = query.Where(a => a.TimestampUtc >= filter.FromUtc);
+        if (filter.ToUtc is not null) query = query.Where(a => a.TimestampUtc <= filter.ToUtc);
 
         var total = await query.CountAsync(ct);
 

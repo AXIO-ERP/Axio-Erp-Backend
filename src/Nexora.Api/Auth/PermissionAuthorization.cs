@@ -1,6 +1,8 @@
 using System.Security.Claims;
+
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.Options;
+
 using Nexora.Application.Identity.Abstractions;
 using Nexora.Domain.Identity;
 

@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+
 using Nexora.Application.Common.Interfaces;
 using Nexora.Application.Identity.Abstractions;
 using Nexora.Domain.Identity;

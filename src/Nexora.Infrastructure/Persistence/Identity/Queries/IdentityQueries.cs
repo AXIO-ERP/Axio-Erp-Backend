@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+
 using Nexora.Application.Common.Models;
 using Nexora.Application.Identity;
 using Nexora.Application.Identity.Abstractions;
@@ -25,7 +26,7 @@ internal sealed class IdentityQueries(AppIdentityDbContext db) : IIdentityQuerie
         IOrderedQueryable<ApplicationUser> ordered = page.Sort?.TrimStart('-').ToLowerInvariant() switch
         {
             "email" => descending ? query.OrderByDescending(u => u.Email) : query.OrderBy(u => u.Email),
-            _       => descending ? query.OrderByDescending(u => u.FullName) : query.OrderBy(u => u.FullName)
+            _ => descending ? query.OrderByDescending(u => u.FullName) : query.OrderBy(u => u.FullName)
         };
 
         var rows = await ordered.ThenBy(u => u.Id).Skip(page.Skip).Take(page.SafePageSize)
@@ -96,4 +97,3 @@ internal sealed class IdentityQueries(AppIdentityDbContext db) : IIdentityQuerie
         return rows.GroupBy(r => r.UserId).ToDictionary(g => g.Key, g => (IReadOnlyList<string>)g.Select(x => x.ScopeCode).Order(StringComparer.Ordinal).ToList());
     }
 }
-

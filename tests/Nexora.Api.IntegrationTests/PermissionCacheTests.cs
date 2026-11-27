@@ -1,8 +1,12 @@
 using System.Net;
 using System.Net.Http.Json;
+
 using FluentAssertions;
+
 using Microsoft.AspNetCore.Hosting;
+
 using Nexora.Domain.Identity;
+
 using StackExchange.Redis;
 
 namespace Nexora.Api.IntegrationTests;

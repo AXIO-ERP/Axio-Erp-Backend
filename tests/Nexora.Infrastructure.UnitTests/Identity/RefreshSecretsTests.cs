@@ -1,6 +1,8 @@
 using System.Security.Cryptography;
 using System.Text;
+
 using FluentAssertions;
+
 using Nexora.Infrastructure.Identity;
 
 namespace Nexora.Infrastructure.UnitTests.Identity;

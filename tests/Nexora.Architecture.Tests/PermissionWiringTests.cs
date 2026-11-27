@@ -1,8 +1,11 @@
 using System.Reflection;
+
 using FluentAssertions;
+
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Routing;
+
 using Nexora.Api.Auth;
 using Nexora.Application.Common.Auditing;
 using Nexora.Application.Common.Messaging;

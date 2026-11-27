@@ -20,12 +20,18 @@ public sealed class AuditLog
 
     public static AuditLog Create(Guid? userId, string action, string entityType, string entityId, string? oldValues,
         string? newValues, string? ip, string? userAgent, Guid? correlationId, DateTime nowUtc) => new()
-    {
-        UserId = userId, Action = action, EntityType = entityType, EntityId = entityId,
-        OldValues = oldValues, NewValues = newValues, IpAddress = ip,
-        UserAgent = userAgent is { Length: > 300 } ? userAgent[..300] : userAgent,
-        CorrelationId = correlationId, TimestampUtc = nowUtc
-    };
+        {
+            UserId = userId,
+            Action = action,
+            EntityType = entityType,
+            EntityId = entityId,
+            OldValues = oldValues,
+            NewValues = newValues,
+            IpAddress = ip,
+            UserAgent = userAgent is { Length: > 300 } ? userAgent[..300] : userAgent,
+            CorrelationId = correlationId,
+            TimestampUtc = nowUtc
+        };
 
     /// <summary>Only for rows written before the audited entity's database-generated key existed.</summary>
     internal void CompleteEntityId(string entityId) => EntityId = entityId;
@@ -34,7 +40,7 @@ public sealed class AuditLog
     {
         EntityId = entityId;
         NewValues = newValues;
-        
+
     }
 
 }

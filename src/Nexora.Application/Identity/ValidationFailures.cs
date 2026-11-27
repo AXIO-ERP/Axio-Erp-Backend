@@ -1,5 +1,6 @@
 using FluentValidation;
 using FluentValidation.Results;
+
 using Nexora.Application.Identity.Abstractions;
 
 namespace Nexora.Application.Identity;

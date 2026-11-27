@@ -1,10 +1,14 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
+
 using FluentAssertions;
+
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
+
 using Nexora.Domain.Identity;
+
 using P = Nexora.Domain.Identity.Permissions;
 
 namespace Nexora.Api.IntegrationTests;

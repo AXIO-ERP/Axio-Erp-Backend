@@ -1,11 +1,15 @@
 using Asp.Versioning;
+
 using MediatR;
+
 using Microsoft.AspNetCore.Mvc;
+
 using Nexora.Api.Auth;
 using Nexora.Api.Common;
 using Nexora.Application.Audit;
 using Nexora.Application.Audit.Queries;
 using Nexora.Application.Common.Models;
+
 using P = Nexora.Domain.Identity.Permissions;
 
 namespace Nexora.Api.Controllers.Audit;

@@ -1,4 +1,5 @@
 using FluentAssertions;
+
 using Nexora.Application.Common.Exceptions;
 using Nexora.Application.Identity;
 using Nexora.Application.Identity.Abstractions;

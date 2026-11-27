@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+
 using Nexora.Application.Audit;
 using Nexora.Application.Common.Interfaces;
 using Nexora.Application.Identity;
@@ -18,6 +19,7 @@ using Nexora.Infrastructure.Persistence.Inventory;
 using Nexora.Infrastructure.Persistence.Inventory.Queries;
 using Nexora.Infrastructure.Persistence.Inventory.Repositories;
 using Nexora.Infrastructure.Persistence.Platform;
+
 using StackExchange.Redis;
 
 namespace Nexora.Infrastructure;

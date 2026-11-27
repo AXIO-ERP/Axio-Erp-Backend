@@ -1,5 +1,7 @@
 using System.Reflection;
+
 using MediatR;
+
 using Nexora.Application.Common.Auditing;
 
 namespace Nexora.Application.Common.Behaviors;
