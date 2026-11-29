@@ -1,15 +1,16 @@
 using FluentValidation;
-
 using MediatR;
-
 using Nexora.Application.Common.Exceptions;
 using Nexora.Application.Common.Messaging;
 using Nexora.Application.Common.Models;
+using Nexora.Application.Common.Security;
 using Nexora.Application.Inventory.Abstractions;
 using Nexora.Application.Inventory.Warehouses;
+using P = Nexora.Domain.Identity.Permissions;
 
 namespace Nexora.Application.Inventory.Queries;
 
+[RequiresPermission(P.Inventory.WarehouseRead)]
 public sealed record GetWarehouseByIdQuery(Guid Id) : IQuery<WarehouseDto>;
 
 public sealed class GetWarehouseByIdQueryHandler(IWarehouseQueries queries)
@@ -19,6 +20,7 @@ public sealed class GetWarehouseByIdQueryHandler(IWarehouseQueries queries)
         await queries.GetByIdAsync(query.Id, ct) ?? throw new NotFoundException("Warehouse", query.Id);
 }
 
+[RequiresPermission(P.Inventory.WarehouseRead)]
 public sealed record ListWarehousesQuery(PageQuery Page, bool? IsActive) : IQuery<PagedList<WarehouseDto>>;
 
 public sealed class ListWarehousesQueryValidator : AbstractValidator<ListWarehousesQuery>
