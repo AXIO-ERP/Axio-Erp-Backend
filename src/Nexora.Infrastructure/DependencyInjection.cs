@@ -3,8 +3,8 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
-
 using Nexora.Application.Audit;
+using Nexora.Application.Common.Concurrency;
 using Nexora.Application.Common.Interfaces;
 using Nexora.Application.Identity;
 using Nexora.Application.Identity.Abstractions;
@@ -19,7 +19,6 @@ using Nexora.Infrastructure.Persistence.Inventory;
 using Nexora.Infrastructure.Persistence.Inventory.Queries;
 using Nexora.Infrastructure.Persistence.Inventory.Repositories;
 using Nexora.Infrastructure.Persistence.Platform;
-
 using StackExchange.Redis;
 
 namespace Nexora.Infrastructure;
@@ -37,7 +36,7 @@ public static class DependencyInjection
         services.AddScoped<IDomainEventDispatcher, DomainEventDispatcher>();
         services.AddScoped<AuditTrail>();                                  // the audit-row builder every module context uses
 
-        // ── Inventory module (Week 1) ───────────────────────────────────────
+        // ── Inventory module (Week 1: warehouses) ───────────────────────────
         services.AddDbContext<InventoryDbContext>(options => options.UseSqlServer(connectionString, sql =>
         {
             sql.MigrationsHistoryTable("__EFMigrationsHistory", InventoryDbContext.Schema);
@@ -46,6 +45,22 @@ public static class DependencyInjection
         services.AddScoped<IInventoryUnitOfWork>(sp => sp.GetRequiredService<InventoryDbContext>());
         services.AddScoped<IWarehouseRepository, WarehouseRepository>();
         services.AddScoped<IWarehouseQueries, WarehouseQueries>();
+
+        // ── Inventory module (Week 3): catalog + stock ──────────────────────
+        // The SAME InventoryDbContext instance (one per request) is also the unit of work that ConcurrencyRetryBehavior may discard.
+        services.AddScoped<IDiscardableUnitOfWork>(sp => sp.GetRequiredService<InventoryDbContext>());
+        services.AddScoped<ICategoryRepository, CategoryRepository>();
+        services.AddScoped<IProductRepository, ProductRepository>();
+        services.AddScoped<IBatchRepository, BatchRepository>();
+        services.AddScoped<ISerialNumberRepository, SerialNumberRepository>();
+        services.AddScoped<IStockItemRepository, StockItemRepository>();
+        services.AddScoped<IStockMovementRepository, StockMovementRepository>();
+        services.AddScoped<IStockAdjustmentRepository, StockAdjustmentRepository>();
+        services.AddScoped<IStockTransferRepository, StockTransferRepository>();
+        services.AddScoped<IStockLedgerQueries, StockLedgerQueries>();
+        services.AddScoped<ICategoryQueries, CategoryQueries>();
+        services.AddScoped<IProductQueries, ProductQueries>();
+        services.AddScoped<IStockQueries, StockQueries>();
 
         // ── Platform (audit.AuditLogs) ──────────────────────────────────────
         services.AddDbContext<PlatformDbContext>(options => options.UseSqlServer(connectionString, sql =>

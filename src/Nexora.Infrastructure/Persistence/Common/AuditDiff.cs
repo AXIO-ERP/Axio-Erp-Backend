@@ -1,7 +1,7 @@
 using System.Globalization;
-
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
+using Nexora.Domain.Common;
 
 namespace Nexora.Infrastructure.Persistence.Common;
 
@@ -16,7 +16,8 @@ internal static class AuditDiff
     private static readonly HashSet<string> Ignored = new(StringComparer.Ordinal)
     {
         "PasswordHash", "SecurityStamp", "ConcurrencyStamp", "NormalizedEmail", "NormalizedUserName",
-        "AccessFailedCount", "LockoutEnd", "ModifiedAtUtc"
+        "AccessFailedCount", "LockoutEnd", "ModifiedAtUtc",
+        "ModifiedByUserId"                                       // Week 3: the audit row names the actor, so the column adds only noise
     };
 
     public static AuditEntryData? Build(EntityEntry entry)
@@ -33,14 +34,14 @@ internal static class AuditDiff
             switch (state)
             {
                 case EntityState.Added:
-                    newValues![name] = property.CurrentValue;
+                    newValues![name] = Plain(property.CurrentValue);
                     break;
                 case EntityState.Deleted:
-                    oldValues![name] = property.OriginalValue;
+                    oldValues![name] = Plain(property.OriginalValue);
                     break;
                 case EntityState.Modified when property.IsModified && !Equals(property.OriginalValue, property.CurrentValue):
-                    oldValues![name] = property.OriginalValue;
-                    newValues![name] = property.CurrentValue;
+                    oldValues![name] = Plain(property.OriginalValue);
+                    newValues![name] = Plain(property.CurrentValue);
                     break;
             }
         }
@@ -51,6 +52,18 @@ internal static class AuditDiff
         var temporary = entry.Properties.Any(p => p.Metadata.IsPrimaryKey() && p.IsTemporary);
         return new AuditEntryData(TypeName(entry), temporary ? "" : KeyOf(entry), temporary, oldValues, newValues);
     }
+
+    /// <summary>
+    /// Week 3: a value object must not reach the JSON serializer as an object graph ({"Amount":12.5}, {"Value":"LAP-001"}).
+    /// Money becomes its number, every other value object its text, so the audit log reads "UnitPrice": 12.5.
+    /// </summary>
+    internal static object? Plain(object? value) => value switch
+    {
+        null => null,
+        Money money => money.Amount,
+        ValueObject other => other.ToString(),
+        _ => value
+    };
 
     /// <summary>"3:12" for the composite key (RoleId, PermissionId). Call again after save for database-generated keys.</summary>
     public static string KeyOf(EntityEntry entry) =>
@@ -63,8 +76,7 @@ internal static class AuditDiff
         return name == "ApplicationUser" ? "User" : name;        // the API speaks of "User", not of the Identity class
     }
 
-    public static IReadOnlyDictionary<string, object?> CurrentValues(
-    EntityEntry entry)
+    public static IReadOnlyDictionary<string, object?> CurrentValues(EntityEntry entry)
     {
         var values = new SortedDictionary<string, object?>(
             StringComparer.Ordinal);
