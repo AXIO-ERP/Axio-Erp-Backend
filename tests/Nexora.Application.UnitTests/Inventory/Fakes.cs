@@ -1,14 +1,14 @@
 using FluentAssertions;
 
+using Nexora.Application.Common.Auditing;
 using Nexora.Application.Common.Concurrency;
 using Nexora.Application.Common.Exceptions;
+using Nexora.Application.Common.Models;
 using Nexora.Application.Inventory.Abstractions;
 using Nexora.Application.Inventory.Services;
+using Nexora.Application.UnitTests.Identity;          // FakeClock and FakeCurrentUser, written in Week 2
 using Nexora.Domain.Common;
 using Nexora.Domain.Inventory;
-using Nexora.Application.Common.Auditing;
-using Nexora.Application.Common.Models;
-using Nexora.Application.UnitTests.Identity;          // FakeClock and FakeCurrentUser, written in Week 2
 
 namespace Nexora.Application.UnitTests.Inventory;
 
