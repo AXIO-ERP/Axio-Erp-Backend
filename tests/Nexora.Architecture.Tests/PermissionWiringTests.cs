@@ -1,11 +1,8 @@
 using System.Reflection;
-
 using FluentAssertions;
-
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Routing;
-
 using Nexora.Api.Auth;
 using Nexora.Application.Common.Auditing;
 using Nexora.Application.Common.Messaging;
@@ -72,17 +69,55 @@ public class PermissionWiringTests
     }
 
     [Fact]
-    public void Every_state_changing_use_case_that_needs_a_permission_is_also_audited()
+    public void Every_state_changing_use_case_that_needs_a_permission_is_audited_or_exempt_with_a_reason()
     {
-        // design 24: administrative changes leave an audit trail. A command guarded by a permission but not [Auditable] is a gap.
+        // design 24: administrative changes leave an audit trail. A command guarded by a permission that is neither
+        // [Auditable] nor [NotAudited("why")] is a gap. (Week 3: the exemption is the written escape hatch.)
         var gaps = ApplicationAsm.GetTypes()
             .Where(t => t.GetCustomAttribute<RequiresPermissionAttribute>() is not null)
             .Where(IsCommand)
-            .Where(t => t.GetCustomAttribute<AuditableAttribute>() is null)
+            .Where(t => t.GetCustomAttribute<AuditableAttribute>() is null && t.GetCustomAttribute<NotAuditedAttribute>() is null)
             .Select(t => t.Name)
             .ToList();
 
-        gaps.Should().BeEmpty();
+        gaps.Should().BeEmpty("say [Auditable(\"...\")] or, with a written reason, [NotAudited(\"...\")]");
+    }
+
+    [Fact]
+    public void Every_audit_exemption_gives_a_real_reason()
+    {
+        var thin = ApplicationAsm.GetTypes()
+            .Select(t => (Type: t, Attribute: t.GetCustomAttribute<NotAuditedAttribute>()))
+            .Where(x => x.Attribute is not null && (string.IsNullOrWhiteSpace(x.Attribute.Reason) || x.Attribute.Reason.Trim().Length < 40))
+            .Select(x => x.Type.Name)
+            .ToList();
+
+        thin.Should().BeEmpty("an exemption is a decision: write down why (at least a full sentence)");
+    }
+
+    [Fact]
+    public void The_list_of_audit_exemptions_is_a_conscious_decision()
+    {
+        // Adding a name here is the review step. If this test fails, someone exempted a use case from the audit trail:
+        // either the exemption is justified (add it, and explain in the pull request) or [Auditable] was forgotten.
+        var exempt = ApplicationAsm.GetTypes()
+            .Where(t => t.GetCustomAttribute<NotAuditedAttribute>() is not null)
+            .Select(t => t.Name)
+            .OrderBy(n => n)
+            .ToList();
+
+        exempt.Should().Equal("CreateCategoryCommand", "DeleteCategoryCommand", "UpdateCategoryCommand");
+    }
+
+    [Fact]
+    public void No_use_case_is_both_Auditable_and_NotAudited()
+    {
+        var both = ApplicationAsm.GetTypes()
+            .Where(t => t.GetCustomAttribute<AuditableAttribute>() is not null && t.GetCustomAttribute<NotAuditedAttribute>() is not null)
+            .Select(t => t.Name)
+            .ToList();
+
+        both.Should().BeEmpty();
     }
 
     private static bool HasIntent(Type controller, MethodInfo action) =>
