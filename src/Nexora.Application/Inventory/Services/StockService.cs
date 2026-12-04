@@ -112,32 +112,47 @@ public sealed class StockService(
         movements.Add(StockMovement.Create(type, product.Id, warehouseId, amount, batchId, serialId, referenceType, referenceId, Now()));
     }
 
-    private async Task StockOutAsync(Product product, Guid warehouseId, int amount, Guid? batchId, Guid? serialId,
-        MovementType type, string referenceType, Guid referenceId, CancellationToken ct)
+    private async Task StockOutAsync(Product product, Guid warehouseId, int amount, Guid? batchId,
+    Guid? serialId, MovementType type, string referenceType, Guid referenceId, CancellationToken ct)
     {
         var quantity = Quantity.Create(amount);
 
-        // Cheap, authoritative check first: the StockItem row (it is also the row RowVersion protects).
+        // First: check the exact serial location.
+        if (serialId is not null)
+        {
+            var serialBalance = await ledger.GetBalanceAsync(
+                product.Id, warehouseId, null, serialId, ct);
+
+            if (serialBalance < 1)
+                throw new ConflictException(
+                    "SERIAL_NOT_IN_WAREHOUSE",
+                    "That serial number is not in this warehouse.");
+        }
+
+        // Second: check the total available stock.
         var item = await items.GetAsync(product.Id, warehouseId, ct);
         var available = item?.Sellable ?? 0;
+
         if (item is null || available < amount)
             throw new InsufficientStockException(product.Id, warehouseId, amount, available);
 
-        // Then the finer grain the StockItem cannot see: this batch, this serial.
-        if (serialId is not null)
+        // Third: check the exact batch quantity.
+        if (serialId is null && batchId is not null)
         {
-            if (await ledger.GetBalanceAsync(product.Id, warehouseId, null, serialId, ct) < 1)
-                throw new ConflictException("SERIAL_NOT_IN_WAREHOUSE", "That serial number is not in this warehouse.");
-        }
-        else if (batchId is not null)
-        {
-            var inBatch = await ledger.GetBalanceAsync(product.Id, warehouseId, batchId, null, ct);
+            var inBatch = await ledger.GetBalanceAsync(
+                product.Id, warehouseId, batchId, null, ct);
+
             if (inBatch < amount)
-                throw new ConflictException("BATCH_QUANTITY_INSUFFICIENT", $"The batch has {inBatch} in this warehouse; {amount} requested.");
+                throw new ConflictException(
+                    "BATCH_QUANTITY_INSUFFICIENT",
+                    $"The batch has {inBatch} in this warehouse; {amount} requested.");
         }
 
         item.Remove(quantity);
-        movements.Add(StockMovement.Create(type, product.Id, warehouseId, -amount, batchId, serialId, referenceType, referenceId, Now()));
+
+        movements.Add(StockMovement.Create(
+            type, product.Id, warehouseId, -amount,
+            batchId, serialId, referenceType, referenceId, Now()));
     }
 
     // ── Helpers ──────────────────────────────────────────────────────────────────────────────────
