@@ -18,6 +18,8 @@ namespace Nexora.Api.Controllers.Inventory;
 [ApiController]
 [ApiVersion("1.0")]
 [Route("api/v{version:apiVersion}/warehouses")]
+[ProducesResponseType(typeof(ApiResponse), StatusCodes.Status401Unauthorized)]
+[ProducesResponseType(typeof(ApiResponse), StatusCodes.Status403Forbidden)]
 public sealed class WarehousesController(ISender sender) : ControllerBase
 {
     [HttpPost]
@@ -50,4 +52,13 @@ public sealed class WarehousesController(ISender sender) : ControllerBase
         [FromQuery] bool? isActive = null,
         CancellationToken ct = default) =>
         Ok(await sender.Send(new ListWarehousesQuery(new PageQuery(page, pageSize, search, sort), isActive), ct));
+
+    /// <summary>Week 3: closes a warehouse. 409 WAREHOUSE_HAS_STOCK while any unit is still on its shelves.</summary>
+    [HttpPost("{id:guid}/deactivate")]
+    [HasPermission(P.Inventory.WarehouseUpdate)]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> Deactivate(Guid id, CancellationToken ct) =>
+        Ok(await sender.Send(new DeactivateWarehouseCommand(id), ct));
 }

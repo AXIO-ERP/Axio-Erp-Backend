@@ -3,7 +3,7 @@ using Nexora.Domain.Inventory.Events;
 
 namespace Nexora.Domain.Inventory;
 
-public sealed class Warehouse : AggregateRoot<Guid>
+public sealed class Warehouse : AggregateRoot<Guid>, IAuditedEntity
 {
     public const int NameMaxLength = 200;
     public const int AddressMaxLength = 300;
