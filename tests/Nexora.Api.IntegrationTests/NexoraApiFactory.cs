@@ -25,12 +25,12 @@ public sealed class NexoraApiFactory : WebApplicationFactory<Program>, IAsyncLif
     public const string UserPassword = "Us3r!Passw0rd#x";
     public const string SigningKey = "integration-tests-signing-key-0123456789-abcdef";   // >= 32 chars; tests also sign tokens with it
 
-    private readonly MsSqlContainer _sql = new MsSqlBuilder()
-        .WithImage("mcr.microsoft.com/mssql/server:2022-latest")
+    private readonly MsSqlContainer _sql = new MsSqlBuilder(
+        "mcr.microsoft.com/mssql/server:2022-latest")
         .Build();
 
-    private readonly RedisContainer _redis = new RedisBuilder()
-        .WithImage("redis:7-alpine")
+    private readonly RedisContainer _redis = new RedisBuilder(
+        "redis:7-alpine")
         .Build();
 
     private readonly ConcurrentDictionary<string, int> _roleIds = new();
@@ -56,8 +56,8 @@ public sealed class NexoraApiFactory : WebApplicationFactory<Program>, IAsyncLif
 
         using var scope = Services.CreateScope();
         var sp = scope.ServiceProvider;
-        await sp.GetRequiredService<InventoryDbContext>().Database.MigrateAsync();
         await sp.GetRequiredService<AppIdentityDbContext>().Database.MigrateAsync();    // before Platform: audit rows reference identity users
+        await sp.GetRequiredService<InventoryDbContext>().Database.MigrateAsync();
         await sp.GetRequiredService<PlatformDbContext>().Database.MigrateAsync();
 
         await Services.SeedIdentityAsync();
