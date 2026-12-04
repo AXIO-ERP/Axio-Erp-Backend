@@ -1,4 +1,5 @@
 using FluentAssertions;
+
 using Nexora.Domain.Common;
 using Nexora.Domain.Inventory;
 using Nexora.Domain.Inventory.Events;

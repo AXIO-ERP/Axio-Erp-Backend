@@ -1,6 +1,8 @@
 using FluentAssertions;
+
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+
 using Nexora.Domain.Inventory;
 using Nexora.Infrastructure.Persistence.Inventory;
 

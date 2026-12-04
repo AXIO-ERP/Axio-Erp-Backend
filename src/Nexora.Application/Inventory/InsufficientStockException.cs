@@ -1,5 +1,6 @@
 using FluentValidation;
 using FluentValidation.Results;
+
 using Nexora.Application.Common.Exceptions;
 
 namespace Nexora.Application.Inventory;

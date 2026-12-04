@@ -1,6 +1,8 @@
 using System.Net;
 using System.Net.Http.Json;
+
 using FluentAssertions;
+
 using Nexora.Domain.Identity;
 
 namespace Nexora.Api.IntegrationTests;
@@ -15,31 +17,31 @@ public sealed class InventoryPermissionTests(NexoraApiFactory factory)
 {
     // Who may READ what: role, Manager scope, url, expected status.
     [Theory]
-    [InlineData(RoleNames.Admin,      "",                   "/api/v1/products",             HttpStatusCode.Forbidden)]   // Admin administers the system, not the stock
-    [InlineData(RoleNames.Admin,      "",                   "/api/v1/inventory/stock",      HttpStatusCode.Forbidden)]
-    [InlineData(RoleNames.Employee,   "",                   "/api/v1/products",             HttpStatusCode.Forbidden)]
-    [InlineData(RoleNames.Finance,    "",                   "/api/v1/products",             HttpStatusCode.Forbidden)]
-    [InlineData(RoleNames.Hr,         "",                   "/api/v1/products",             HttpStatusCode.Forbidden)]   // HR manages people, not stock
-    [InlineData(RoleNames.Ceo,        "",                   "/api/v1/products",             HttpStatusCode.OK)]
-    [InlineData(RoleNames.Ceo,        "",                   "/api/v1/inventory/stock",      HttpStatusCode.OK)]
-    [InlineData(RoleNames.Ceo,        "",                   "/api/v1/inventory/movements",  HttpStatusCode.Forbidden)]   // the CEO reads reports, not the ledger
-    [InlineData(RoleNames.Sales,      "",                   "/api/v1/products",             HttpStatusCode.OK)]
-    [InlineData(RoleNames.Sales,      "",                   "/api/v1/inventory/stock",      HttpStatusCode.OK)]
-    [InlineData(RoleNames.Sales,      "",                   "/api/v1/categories",           HttpStatusCode.Forbidden)]
-    [InlineData(RoleNames.Sales,      "",                   "/api/v1/inventory/movements",  HttpStatusCode.Forbidden)]
-    [InlineData(RoleNames.Purchasing, "",                   "/api/v1/products",             HttpStatusCode.OK)]
-    [InlineData(RoleNames.Purchasing, "",                   "/api/v1/inventory/stock/low",  HttpStatusCode.OK)]
-    [InlineData(RoleNames.Purchasing, "",                   "/api/v1/inventory/movements",  HttpStatusCode.Forbidden)]
-    [InlineData(RoleNames.Warehouse,  "",                   "/api/v1/products",             HttpStatusCode.OK)]
-    [InlineData(RoleNames.Warehouse,  "",                   "/api/v1/categories",           HttpStatusCode.OK)]
-    [InlineData(RoleNames.Warehouse,  "",                   "/api/v1/inventory/stock",      HttpStatusCode.OK)]
-    [InlineData(RoleNames.Warehouse,  "",                   "/api/v1/inventory/movements",  HttpStatusCode.OK)]
-    [InlineData(RoleNames.Manager,    "",                   "/api/v1/products",             HttpStatusCode.Forbidden)]   // a Manager without a scope manages nothing
-    [InlineData(RoleNames.Manager,    ScopeCodes.Finance,   "/api/v1/products",             HttpStatusCode.Forbidden)]   // wrong department
-    [InlineData(RoleNames.Manager,    ScopeCodes.Sales,     "/api/v1/products",             HttpStatusCode.OK)]          // Sales scope reads the catalogue ...
-    [InlineData(RoleNames.Manager,    ScopeCodes.Sales,     "/api/v1/inventory/movements",  HttpStatusCode.Forbidden)]   // ... but not the ledger
-    [InlineData(RoleNames.Manager,    ScopeCodes.Warehouse, "/api/v1/inventory/movements",  HttpStatusCode.OK)]
-    [InlineData(RoleNames.Manager,    ScopeCodes.Warehouse, "/api/v1/categories",           HttpStatusCode.OK)]
+    [InlineData(RoleNames.Admin, "", "/api/v1/products", HttpStatusCode.Forbidden)]   // Admin administers the system, not the stock
+    [InlineData(RoleNames.Admin, "", "/api/v1/inventory/stock", HttpStatusCode.Forbidden)]
+    [InlineData(RoleNames.Employee, "", "/api/v1/products", HttpStatusCode.Forbidden)]
+    [InlineData(RoleNames.Finance, "", "/api/v1/products", HttpStatusCode.Forbidden)]
+    [InlineData(RoleNames.Hr, "", "/api/v1/products", HttpStatusCode.Forbidden)]   // HR manages people, not stock
+    [InlineData(RoleNames.Ceo, "", "/api/v1/products", HttpStatusCode.OK)]
+    [InlineData(RoleNames.Ceo, "", "/api/v1/inventory/stock", HttpStatusCode.OK)]
+    [InlineData(RoleNames.Ceo, "", "/api/v1/inventory/movements", HttpStatusCode.Forbidden)]   // the CEO reads reports, not the ledger
+    [InlineData(RoleNames.Sales, "", "/api/v1/products", HttpStatusCode.OK)]
+    [InlineData(RoleNames.Sales, "", "/api/v1/inventory/stock", HttpStatusCode.OK)]
+    [InlineData(RoleNames.Sales, "", "/api/v1/categories", HttpStatusCode.Forbidden)]
+    [InlineData(RoleNames.Sales, "", "/api/v1/inventory/movements", HttpStatusCode.Forbidden)]
+    [InlineData(RoleNames.Purchasing, "", "/api/v1/products", HttpStatusCode.OK)]
+    [InlineData(RoleNames.Purchasing, "", "/api/v1/inventory/stock/low", HttpStatusCode.OK)]
+    [InlineData(RoleNames.Purchasing, "", "/api/v1/inventory/movements", HttpStatusCode.Forbidden)]
+    [InlineData(RoleNames.Warehouse, "", "/api/v1/products", HttpStatusCode.OK)]
+    [InlineData(RoleNames.Warehouse, "", "/api/v1/categories", HttpStatusCode.OK)]
+    [InlineData(RoleNames.Warehouse, "", "/api/v1/inventory/stock", HttpStatusCode.OK)]
+    [InlineData(RoleNames.Warehouse, "", "/api/v1/inventory/movements", HttpStatusCode.OK)]
+    [InlineData(RoleNames.Manager, "", "/api/v1/products", HttpStatusCode.Forbidden)]   // a Manager without a scope manages nothing
+    [InlineData(RoleNames.Manager, ScopeCodes.Finance, "/api/v1/products", HttpStatusCode.Forbidden)]   // wrong department
+    [InlineData(RoleNames.Manager, ScopeCodes.Sales, "/api/v1/products", HttpStatusCode.OK)]          // Sales scope reads the catalogue ...
+    [InlineData(RoleNames.Manager, ScopeCodes.Sales, "/api/v1/inventory/movements", HttpStatusCode.Forbidden)]   // ... but not the ledger
+    [InlineData(RoleNames.Manager, ScopeCodes.Warehouse, "/api/v1/inventory/movements", HttpStatusCode.OK)]
+    [InlineData(RoleNames.Manager, ScopeCodes.Warehouse, "/api/v1/categories", HttpStatusCode.OK)]
     public async Task Read_matrix(string role, string scope, string url, HttpStatusCode expected)
     {
         using var session = await factory.SignedInAsync(role, scope.Length == 0 ? Array.Empty<string>() : new[] { scope });

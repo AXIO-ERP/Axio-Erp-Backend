@@ -2,14 +2,17 @@ using System.Collections.Concurrent;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
+
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+
 using Nexora.Infrastructure;
 using Nexora.Infrastructure.Persistence.Identity;
 using Nexora.Infrastructure.Persistence.Inventory;
 using Nexora.Infrastructure.Persistence.Platform;
+
 using Testcontainers.MsSql;
 using Testcontainers.Redis;
 
@@ -104,7 +107,11 @@ public sealed class NexoraApiFactory : WebApplicationFactory<Program>, IAsyncLif
 
         var response = await admin.Client.PostAsJsonAsync("/api/v1/users", new
         {
-            email, fullName = $"Test {roleName}", password = UserPassword, roleIds = new[] { roleId }, scopes
+            email,
+            fullName = $"Test {roleName}",
+            password = UserPassword,
+            roleIds = new[] { roleId },
+            scopes
         });
         response.EnsureSuccessStatusCode();
 

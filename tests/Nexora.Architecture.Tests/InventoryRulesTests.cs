@@ -1,8 +1,12 @@
 using System.Reflection;
+
 using FluentAssertions;
+
 using MediatR;
+
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+
 using Nexora.Application;
 using Nexora.Application.Common.Concurrency;
 using Nexora.Application.Common.Interfaces;

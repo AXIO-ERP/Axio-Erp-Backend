@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
+
 using FluentAssertions;
 
 namespace Nexora.Api.IntegrationTests;
@@ -22,8 +23,15 @@ public sealed class ProductEndpointsTests(NexoraApiFactory factory) : IAsyncLife
         var sku = StockDesk.Unique("lap-");
         var response = await _desk.PostProductAsync(new
         {
-            sku, name = "Laptop 14", categoryId = await _desk.DefaultCategoryAsync(), barcode = (string?)null,
-            unitPrice = 899.99m, unitCost = 640m, minStockLevel = 5, tracksBatches = false, tracksSerials = false
+            sku,
+            name = "Laptop 14",
+            categoryId = await _desk.DefaultCategoryAsync(),
+            barcode = (string?)null,
+            unitPrice = 899.99m,
+            unitCost = 640m,
+            minStockLevel = 5,
+            tracksBatches = false,
+            tracksSerials = false
         });
 
         response.StatusCode.Should().Be(HttpStatusCode.Created);
@@ -43,8 +51,14 @@ public sealed class ProductEndpointsTests(NexoraApiFactory factory) : IAsyncLife
 
         var response = await _desk.PostProductAsync(new
         {
-            sku = sku.ToUpperInvariant(), name = "Second", categoryId = await _desk.DefaultCategoryAsync(),
-            unitPrice = 1m, unitCost = 1m, minStockLevel = 0, tracksBatches = false, tracksSerials = false
+            sku = sku.ToUpperInvariant(),
+            name = "Second",
+            categoryId = await _desk.DefaultCategoryAsync(),
+            unitPrice = 1m,
+            unitCost = 1m,
+            minStockLevel = 0,
+            tracksBatches = false,
+            tracksSerials = false
         });
 
         response.StatusCode.Should().Be(HttpStatusCode.Conflict);
@@ -61,8 +75,15 @@ public sealed class ProductEndpointsTests(NexoraApiFactory factory) : IAsyncLife
 
         var clash = await _desk.PostProductAsync(new
         {
-            sku = StockDesk.Unique("BC-"), name = "Clash", categoryId = await _desk.DefaultCategoryAsync(), barcode,
-            unitPrice = 1m, unitCost = 1m, minStockLevel = 0, tracksBatches = false, tracksSerials = false
+            sku = StockDesk.Unique("BC-"),
+            name = "Clash",
+            categoryId = await _desk.DefaultCategoryAsync(),
+            barcode,
+            unitPrice = 1m,
+            unitCost = 1m,
+            minStockLevel = 0,
+            tracksBatches = false,
+            tracksSerials = false
         });
 
         clash.StatusCode.Should().Be(HttpStatusCode.Conflict);
@@ -74,8 +95,15 @@ public sealed class ProductEndpointsTests(NexoraApiFactory factory) : IAsyncLife
     {
         var response = await _desk.PostProductAsync(new
         {
-            sku = "bad sku!", name = "", categoryId = 0, barcode = (string?)null,
-            unitPrice = -1m, unitCost = -2m, minStockLevel = -1, tracksBatches = false, tracksSerials = false
+            sku = "bad sku!",
+            name = "",
+            categoryId = 0,
+            barcode = (string?)null,
+            unitPrice = -1m,
+            unitCost = -2m,
+            minStockLevel = -1,
+            tracksBatches = false,
+            tracksSerials = false
         });
 
         response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
@@ -88,8 +116,14 @@ public sealed class ProductEndpointsTests(NexoraApiFactory factory) : IAsyncLife
     {
         var response = await _desk.PostProductAsync(new
         {
-            sku = StockDesk.Unique("DEC-"), name = "Too precise", categoryId = await _desk.DefaultCategoryAsync(),
-            unitPrice = 1.23456m, unitCost = 1m, minStockLevel = 0, tracksBatches = false, tracksSerials = false
+            sku = StockDesk.Unique("DEC-"),
+            name = "Too precise",
+            categoryId = await _desk.DefaultCategoryAsync(),
+            unitPrice = 1.23456m,
+            unitCost = 1m,
+            minStockLevel = 0,
+            tracksBatches = false,
+            tracksSerials = false
         });
 
         response.StatusCode.Should().Be(HttpStatusCode.UnprocessableEntity);
@@ -101,8 +135,14 @@ public sealed class ProductEndpointsTests(NexoraApiFactory factory) : IAsyncLife
     {
         var response = await _desk.PostProductAsync(new
         {
-            sku = StockDesk.Unique("NC-"), name = "No category", categoryId = 999_999,
-            unitPrice = 1m, unitCost = 1m, minStockLevel = 0, tracksBatches = false, tracksSerials = false
+            sku = StockDesk.Unique("NC-"),
+            name = "No category",
+            categoryId = 999_999,
+            unitPrice = 1m,
+            unitCost = 1m,
+            minStockLevel = 0,
+            tracksBatches = false,
+            tracksSerials = false
         });
 
         response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
@@ -118,7 +158,12 @@ public sealed class ProductEndpointsTests(NexoraApiFactory factory) : IAsyncLife
 
         var response = await Http.PutAsJsonAsync($"/api/v1/products/{id}", new
         {
-            name = "Renamed", categoryId = await _desk.NewCategoryAsync(), barcode, unitPrice = 30m, unitCost = 20m, minStockLevel = 7
+            name = "Renamed",
+            categoryId = await _desk.NewCategoryAsync(),
+            barcode,
+            unitPrice = 30m,
+            unitCost = 20m,
+            minStockLevel = 7
         });
 
         response.StatusCode.Should().Be(HttpStatusCode.OK);
@@ -262,7 +307,11 @@ public sealed class ProductEndpointsTests(NexoraApiFactory factory) : IAsyncLife
         var id = await _desk.NewProductAsync(price: 25m);
         var response = await Http.PutAsJsonAsync($"/api/v1/products/{id}", new
         {
-            name = "Repriced", categoryId = await _desk.DefaultCategoryAsync(), unitPrice = 31.5m, unitCost = 15m, minStockLevel = 0
+            name = "Repriced",
+            categoryId = await _desk.DefaultCategoryAsync(),
+            unitPrice = 31.5m,
+            unitCost = 15m,
+            minStockLevel = 0
         });
         response.EnsureSuccessStatusCode();
 

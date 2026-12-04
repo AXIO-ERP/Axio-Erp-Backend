@@ -1,6 +1,9 @@
 using System.Net;
+
 using FluentAssertions;
+
 using Microsoft.Extensions.DependencyInjection;
+
 using Nexora.Application.Common.Exceptions;
 using Nexora.Application.Inventory;
 using Nexora.Application.Inventory.Abstractions;

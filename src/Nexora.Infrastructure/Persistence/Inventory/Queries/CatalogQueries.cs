@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+
 using Nexora.Application.Common.Models;
 using Nexora.Application.Inventory;
 using Nexora.Application.Inventory.Abstractions;

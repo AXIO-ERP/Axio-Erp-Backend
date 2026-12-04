@@ -1,6 +1,8 @@
 using System.Globalization;
+
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
+
 using Nexora.Domain.Common;
 
 namespace Nexora.Infrastructure.Persistence.Common;

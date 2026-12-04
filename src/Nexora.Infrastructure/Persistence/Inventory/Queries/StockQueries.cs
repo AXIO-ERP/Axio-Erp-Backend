@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+
 using Nexora.Application.Common.Models;
 using Nexora.Application.Inventory;
 using Nexora.Application.Inventory.Abstractions;
@@ -55,7 +56,10 @@ internal sealed class StockQueries(InventoryDbContext db) : IStockQueries
             .Where(p => p.IsActive && p.MinStockLevel > 0)
             .Select(p => new
             {
-                p.Id, p.Sku, p.Name, p.MinStockLevel,
+                p.Id,
+                p.Sku,
+                p.Name,
+                p.MinStockLevel,
                 OnHand = stock.Where(s => s.ProductId == p.Id).Sum(s => (int?)s.QuantityOnHand) ?? 0,
                 Reserved = stock.Where(s => s.ProductId == p.Id).Sum(s => (int?)s.QuantityReserved) ?? 0
             })

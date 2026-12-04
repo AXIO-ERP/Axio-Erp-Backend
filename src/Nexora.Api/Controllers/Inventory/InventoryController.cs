@@ -1,6 +1,9 @@
 using Asp.Versioning;
+
 using MediatR;
+
 using Microsoft.AspNetCore.Mvc;
+
 using Nexora.Api.Auth;
 using Nexora.Api.Common;
 using Nexora.Api.Contracts.Inventory;
@@ -8,6 +11,7 @@ using Nexora.Application.Common.Models;
 using Nexora.Application.Inventory.Commands;
 using Nexora.Application.Inventory.Queries;
 using Nexora.Domain.Inventory;
+
 using P = Nexora.Domain.Identity.Permissions;
 
 namespace Nexora.Api.Controllers.Inventory;

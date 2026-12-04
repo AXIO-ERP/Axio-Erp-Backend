@@ -1,5 +1,7 @@
 using FluentAssertions;
+
 using Microsoft.Extensions.Logging.Abstractions;
+
 using Nexora.Application.Common.Concurrency;
 using Nexora.Application.Common.Exceptions;
 using Nexora.Application.Inventory;

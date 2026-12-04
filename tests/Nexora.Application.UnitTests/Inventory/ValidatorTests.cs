@@ -1,4 +1,5 @@
 using FluentAssertions;
+
 using Nexora.Application.Common.Models;
 using Nexora.Application.Inventory.Commands;
 using Nexora.Application.Inventory.Queries;
