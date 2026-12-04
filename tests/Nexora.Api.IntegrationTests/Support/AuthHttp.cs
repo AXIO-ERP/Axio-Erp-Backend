@@ -45,8 +45,14 @@ public static class AuthHttp
     public static Task<HttpResponseMessage> RefreshAsync(this HttpClient client, string refreshToken) =>
         client.PostWithCookieAsync("/api/v1/auth/refresh", refreshToken);
 
-    public static async Task<JsonElement> ReadJsonAsync(this HttpResponseMessage response) =>
-        await response.Content.ReadFromJsonAsync<JsonElement>();
+    public static async Task<JsonElement> ReadJsonAsync(this HttpResponseMessage response)
+    {
+        var json = await response.Content.ReadAsStringAsync();
+
+        using var document = JsonDocument.Parse(json);
+
+        return document.RootElement.Clone();
+    }
 
     public static async Task<string?> ErrorCodeAsync(this HttpResponseMessage response)
     {

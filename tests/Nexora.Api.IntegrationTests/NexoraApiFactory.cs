@@ -2,17 +2,14 @@ using System.Collections.Concurrent;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
-
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-
 using Nexora.Infrastructure;
 using Nexora.Infrastructure.Persistence.Identity;
 using Nexora.Infrastructure.Persistence.Inventory;
 using Nexora.Infrastructure.Persistence.Platform;
-
 using Testcontainers.MsSql;
 using Testcontainers.Redis;
 
@@ -56,9 +53,10 @@ public sealed class NexoraApiFactory : WebApplicationFactory<Program>, IAsyncLif
 
         using var scope = Services.CreateScope();
         var sp = scope.ServiceProvider;
-        await sp.GetRequiredService<AppIdentityDbContext>().Database.MigrateAsync();    // before Platform: audit rows reference identity users
+        // Week 3: ORDER MATTERS. Inventory tables now point at identity.Users (CreatedByUserId, AdjustedByUserId), so Identity goes first.
+        await sp.GetRequiredService<AppIdentityDbContext>().Database.MigrateAsync();
         await sp.GetRequiredService<InventoryDbContext>().Database.MigrateAsync();
-        await sp.GetRequiredService<PlatformDbContext>().Database.MigrateAsync();
+        await sp.GetRequiredService<PlatformDbContext>().Database.MigrateAsync();      // last: audit rows reference identity users
 
         await Services.SeedIdentityAsync();
     }
@@ -67,6 +65,13 @@ public sealed class NexoraApiFactory : WebApplicationFactory<Program>, IAsyncLif
     {
         await _sql.DisposeAsync();
         await _redis.DisposeAsync();
+    }
+
+    /// <summary>Runs code inside a fresh dependency-injection scope: what one HTTP request would get, minus the HTTP. Week 3: how tests call in-process contracts such as IStockReservationService.</summary>
+    public async Task<T> InScopeAsync<T>(Func<IServiceProvider, Task<T>> action)
+    {
+        await using var scope = Services.CreateAsyncScope();
+        return await action(scope.ServiceProvider);
     }
 
     // ── Helpers used by every test class ──────────────────────────────────────────────────────
@@ -99,11 +104,7 @@ public sealed class NexoraApiFactory : WebApplicationFactory<Program>, IAsyncLif
 
         var response = await admin.Client.PostAsJsonAsync("/api/v1/users", new
         {
-            email,
-            fullName = $"Test {roleName}",
-            password = UserPassword,
-            roleIds = new[] { roleId },
-            scopes
+            email, fullName = $"Test {roleName}", password = UserPassword, roleIds = new[] { roleId }, scopes
         });
         response.EnsureSuccessStatusCode();
 
