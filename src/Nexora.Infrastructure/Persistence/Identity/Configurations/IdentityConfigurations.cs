@@ -86,6 +86,36 @@ internal sealed class UserScopeConfiguration : IEntityTypeConfiguration<UserScop
     }
 }
 
+internal sealed class UserPermissionExceptionConfiguration : IEntityTypeConfiguration<UserPermissionException>
+{
+    public void Configure(EntityTypeBuilder<UserPermissionException> b)
+    {
+        b.ToTable(t => t.HasCheckConstraint("CK_UserPermissionExceptions_Effect", "[Effect] IN (0, 1)"));
+
+        b.HasKey(e => e.Id);
+        b.Property(e => e.Id).ValueGeneratedNever();              // the domain assigns a sequential GUID
+
+        b.Property(e => e.Effect).HasConversion<byte>();
+        b.Property(e => e.Reason).HasMaxLength(UserPermissionException.ReasonMaxLength).IsRequired();
+
+        // One current exception per user/permission pair. An expired row still occupies the pair (update or delete it).
+        b.HasIndex(e => new { e.UserId, e.PermissionId })
+            .IsUnique()
+            .HasDatabaseName("UX_UserPermissionExceptions_UserId_PermissionId");
+
+        b.HasIndex(e => e.UserId).HasDatabaseName("IX_UserPermissionExceptions_UserId");
+        b.HasIndex(e => e.PermissionId).HasDatabaseName("IX_UserPermissionExceptions_PermissionId");
+        b.HasIndex(e => e.CreatedByUserId).HasDatabaseName("IX_UserPermissionExceptions_CreatedByUserId");
+        b.HasIndex(e => e.ModifiedByUserId).HasDatabaseName("IX_UserPermissionExceptions_ModifiedByUserId");
+
+        // No cascades: removing a user or a permission must not silently erase security history.
+        b.HasOne<ApplicationUser>().WithMany().HasForeignKey(e => e.UserId).OnDelete(DeleteBehavior.NoAction);
+        b.HasOne<ApplicationUser>().WithMany().HasForeignKey(e => e.CreatedByUserId).OnDelete(DeleteBehavior.NoAction);
+        b.HasOne<ApplicationUser>().WithMany().HasForeignKey(e => e.ModifiedByUserId).OnDelete(DeleteBehavior.NoAction);
+        b.HasOne<Permission>().WithMany().HasForeignKey(e => e.PermissionId).OnDelete(DeleteBehavior.NoAction);
+    }
+}
+
 internal sealed class RefreshTokenConfiguration : IEntityTypeConfiguration<RefreshToken>
 {
     public void Configure(EntityTypeBuilder<RefreshToken> b)

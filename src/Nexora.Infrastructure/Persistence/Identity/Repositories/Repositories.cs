@@ -25,6 +25,9 @@ internal sealed class RoleRepository(AppIdentityDbContext db) : IRoleRepository
 
 internal sealed class PermissionRepository(AppIdentityDbContext db) : IPermissionRepository
 {
+    public Task<Permission?> GetByIdAsync(int id, CancellationToken ct) =>
+        db.Permissions.FirstOrDefaultAsync(p => p.Id == id, ct);
+
     public async Task<IReadOnlyDictionary<string, int>> GetIdsByCodesAsync(IReadOnlyCollection<string> codes, CancellationToken ct) =>
         await db.Permissions.Where(p => codes.Contains(p.Code)).ToDictionaryAsync(p => p.Code, p => p.Id, ct);
 
@@ -32,6 +35,19 @@ internal sealed class PermissionRepository(AppIdentityDbContext db) : IPermissio
         db.Permissions.AnyAsync(p => p.Code == code, ct);
 
     public void Add(Permission permission) => db.Permissions.Add(permission);
+}
+
+internal sealed class UserPermissionExceptionRepository(AppIdentityDbContext db) : IUserPermissionExceptionRepository
+{
+    public Task<UserPermissionException?> GetByIdAsync(Guid id, CancellationToken ct) =>
+        db.UserPermissionExceptions.FirstOrDefaultAsync(e => e.Id == id, ct);
+
+    public Task<UserPermissionException?> GetForUserAsync(Guid userId, int permissionId, CancellationToken ct) =>
+        db.UserPermissionExceptions.FirstOrDefaultAsync(e => e.UserId == userId && e.PermissionId == permissionId, ct);
+
+    public void Add(UserPermissionException exception) => db.UserPermissionExceptions.Add(exception);
+
+    public void Remove(UserPermissionException exception) => db.UserPermissionExceptions.Remove(exception);
 }
 
 internal sealed class RefreshTokenRepository(AppIdentityDbContext db) : IRefreshTokenRepository

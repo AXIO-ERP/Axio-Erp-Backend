@@ -116,6 +116,8 @@ internal sealed class FakePermissionChecker : IPermissionChecker
     public List<Guid> InvalidatedUsers { get; } = [];
 
     public Task<IReadOnlySet<string>> GetPermissionsAsync(Guid userId, CancellationToken ct) => Task.FromResult<IReadOnlySet<string>>(Granted);
+    public Task<EffectivePermissionSet> GetEffectivePermissionsAsync(Guid userId, CancellationToken ct) =>
+        Task.FromResult(new EffectivePermissionSet(Granted, new HashSet<string>(), new HashSet<string>(), Granted));
     public Task<bool> HasPermissionAsync(Guid userId, string permission, CancellationToken ct) => Task.FromResult(Granted.Contains(permission));
     public Task InvalidateUserAsync(Guid userId, CancellationToken ct) { InvalidatedUsers.Add(userId); return Task.CompletedTask; }
     public Task InvalidateRoleAsync(int roleId, CancellationToken ct) => Task.CompletedTask;

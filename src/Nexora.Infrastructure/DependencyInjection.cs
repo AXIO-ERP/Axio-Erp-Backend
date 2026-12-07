@@ -101,6 +101,7 @@ public static class DependencyInjection
         services.AddScoped<IUserRepository, UserRepository>();
         services.AddScoped<IRoleRepository, RoleRepository>();
         services.AddScoped<IPermissionRepository, PermissionRepository>();
+        services.AddScoped<IUserPermissionExceptionRepository, UserPermissionExceptionRepository>();
         services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
         services.AddScoped<IIdentityQueries, IdentityQueries>();
         services.AddScoped<IPermissionChecker, PermissionChecker>();

@@ -21,3 +21,9 @@ public sealed record CreateRoleRequest(string Name, IReadOnlyList<string>? Permi
 public sealed record SetRolePermissionsRequest(IReadOnlyList<string>? PermissionCodes);
 
 public sealed record CreatePermissionRequest(string Code);
+
+public sealed record CreateUserPermissionExceptionRequest(
+    int PermissionId, string Effect, string Reason, DateTime? ExpiresAtUtc);
+
+public sealed record UpdateUserPermissionExceptionRequest(
+    string Effect, string Reason, DateTime? ExpiresAtUtc);

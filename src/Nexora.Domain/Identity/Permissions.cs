@@ -17,6 +17,8 @@ public static class Permissions
         public const string PermissionRead = "identity.permission.read";
         public const string PermissionCreate = "identity.permission.create";
         public const string AuditRead = "identity.audit.read";
+        public const string UserPermissionExceptionView = "identity.userPermissionException.view";
+        public const string UserPermissionExceptionManage = "identity.userPermissionException.manage";
     }
 
     public static class Inventory
@@ -108,6 +110,22 @@ public static class Permissions
         public const string DocumentUpload = "ai.document.upload";
         public const string DocumentConfirm = "ai.document.confirm";
     }
+
+    /// <summary>
+    /// Security-administration permissions that may never be added to a user through an exception Grant.
+    /// A Deny is always allowed. This closes the self-escalation path through the exception feature.
+    /// </summary>
+    public static IReadOnlySet<string> ProtectedFromGrant { get; } = new HashSet<string>(StringComparer.Ordinal)
+    {
+        Identity.UserPermissionExceptionView,
+        Identity.UserPermissionExceptionManage,
+        Identity.RoleManage,
+        Identity.PermissionCreate,
+        Identity.UserAssignRole,
+        Identity.UserCreate,
+        Identity.UserUpdate,
+        Identity.AuditRead
+    };
 
     /// <summary>Every code above, discovered by reflection so the list can never drift from the constants.</summary>
     public static IReadOnlyList<string> All { get; } = typeof(Permissions)

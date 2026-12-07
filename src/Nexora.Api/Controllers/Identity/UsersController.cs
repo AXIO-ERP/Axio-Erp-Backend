@@ -33,6 +33,11 @@ public sealed class UsersController(ISender sender) : ControllerBase
     [HasPermission(P.Identity.UserRead)]
     public async Task<IActionResult> GetById(Guid id, CancellationToken ct) => Ok(await sender.Send(new GetUserQuery(id), ct));
 
+    [HttpGet("{id:guid}/effective-permissions")]
+    [HasPermission(P.Identity.UserRead)]
+    public async Task<IActionResult> EffectivePermissions(Guid id, CancellationToken ct) =>
+        Ok(await sender.Send(new GetUserEffectivePermissionsQuery(id), ct));
+
     [HttpPost]
     [HasPermission(P.Identity.UserCreate)]
     [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status201Created)]
