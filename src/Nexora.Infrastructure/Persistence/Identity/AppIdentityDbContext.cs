@@ -27,6 +27,7 @@ public sealed class AppIdentityDbContext(DbContextOptions<AppIdentityDbContext> 
     public DbSet<UserRole> UserRoles => Set<UserRole>();
     public DbSet<UserScope> UserScopes => Set<UserScope>();
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
+    public DbSet<UserPermissionException> UserPermissionExceptions => Set<UserPermissionException>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {

@@ -59,13 +59,23 @@ public interface IIdentityQueries
     Task<IReadOnlyList<RoleDto>> ListRolesAsync(CancellationToken ct);
     Task<RoleDto?> GetRoleAsync(int id, CancellationToken ct);
     Task<IReadOnlyList<PermissionDto>> ListPermissionsAsync(CancellationToken ct);
+    Task<IReadOnlyList<UserPermissionExceptionDto>> ListUserPermissionExceptionsAsync(Guid userId, CancellationToken ct);
 }
 
 public interface IPermissionRepository
 {
+    Task<Permission?> GetByIdAsync(int id, CancellationToken ct);
     Task<IReadOnlyDictionary<string, int>> GetIdsByCodesAsync(IReadOnlyCollection<string> codes, CancellationToken ct);
     Task<bool> CodeExistsAsync(string code, CancellationToken ct);
     void Add(Permission permission);
+}
+
+public interface IUserPermissionExceptionRepository
+{
+    Task<UserPermissionException?> GetByIdAsync(Guid id, CancellationToken ct);
+    Task<UserPermissionException?> GetForUserAsync(Guid userId, int permissionId, CancellationToken ct);
+    void Add(UserPermissionException exception);
+    void Remove(UserPermissionException exception);
 }
 
 public interface IRefreshTokenRepository
@@ -96,10 +106,11 @@ public interface IEmployeeIdResolver
     Task<Guid?> ResolveAsync(Guid userId, CancellationToken ct);
 }
 
-/// <summary>Domain service from design 4.3. Resolves the user's real permission set (roles + DepartmentScope).</summary>
+/// <summary>Domain service from design 4.3. Resolves the user's real permission set (roles + DepartmentScope + exceptions).</summary>
 public interface IPermissionChecker
 {
     Task<IReadOnlySet<string>> GetPermissionsAsync(Guid userId, CancellationToken ct);
+    Task<EffectivePermissionSet> GetEffectivePermissionsAsync(Guid userId, CancellationToken ct);
     Task<bool> HasPermissionAsync(Guid userId, string permission, CancellationToken ct);
     Task InvalidateUserAsync(Guid userId, CancellationToken ct);
     Task InvalidateRoleAsync(int roleId, CancellationToken ct);

@@ -1,4 +1,5 @@
 using Nexora.Application.Identity.Abstractions;
+using Nexora.Domain.Identity;
 
 namespace Nexora.Application.Identity;
 
@@ -24,3 +25,20 @@ public sealed record UserDto(
 public sealed record RoleDto(int Id, string Name, bool IsBuiltIn, IReadOnlyList<string> Permissions);
 
 public sealed record PermissionDto(int Id, string Code);
+
+public sealed record UserPermissionExceptionDto(
+    Guid Id, Guid UserId, int PermissionId, string PermissionCode, string Effect, string Reason,
+    DateTime? ExpiresAtUtc, DateTime CreatedAtUtc, Guid CreatedByUserId, DateTime? ModifiedAtUtc, Guid? ModifiedByUserId)
+{
+    public static UserPermissionExceptionDto From(UserPermissionException exception, string permissionCode) =>
+        new(exception.Id, exception.UserId, exception.PermissionId, permissionCode, PermissionEffects.Name(exception.Effect),
+            exception.Reason, exception.ExpiresAtUtc, exception.CreatedAtUtc, exception.CreatedByUserId,
+            exception.ModifiedAtUtc, exception.ModifiedByUserId);
+}
+
+public sealed record UserEffectivePermissionsDto(
+    Guid UserId,
+    IReadOnlyList<string> ManagedPermissions,
+    IReadOnlyList<string> ActiveGrants,
+    IReadOnlyList<string> ActiveDenies,
+    IReadOnlyList<string> EffectivePermissions);

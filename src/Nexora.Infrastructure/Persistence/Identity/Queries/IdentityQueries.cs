@@ -70,6 +70,32 @@ internal sealed class IdentityQueries(AppIdentityDbContext db) : IIdentityQuerie
     public async Task<IReadOnlyList<PermissionDto>> ListPermissionsAsync(CancellationToken ct) =>
         await db.Permissions.AsNoTracking().OrderBy(p => p.Code).Select(p => new PermissionDto(p.Id, p.Code)).ToListAsync(ct);
 
+    public async Task<IReadOnlyList<UserPermissionExceptionDto>> ListUserPermissionExceptionsAsync(Guid userId, CancellationToken ct)
+    {
+        var rows = await (from e in db.UserPermissionExceptions.AsNoTracking()
+                          where e.UserId == userId
+                          join p in db.Permissions.AsNoTracking() on e.PermissionId equals p.Id
+                          orderby p.Code
+                          select new
+                          {
+                              e.Id,
+                              e.UserId,
+                              e.PermissionId,
+                              p.Code,
+                              e.Effect,
+                              e.Reason,
+                              e.ExpiresAtUtc,
+                              e.CreatedAtUtc,
+                              e.CreatedByUserId,
+                              e.ModifiedAtUtc,
+                              e.ModifiedByUserId
+                          }).ToListAsync(ct);
+
+        return rows.Select(r => new UserPermissionExceptionDto(r.Id, r.UserId, r.PermissionId, r.Code,
+            PermissionEffects.Name(r.Effect), r.Reason, r.ExpiresAtUtc, r.CreatedAtUtc, r.CreatedByUserId,
+            r.ModifiedAtUtc, r.ModifiedByUserId)).ToList();
+    }
+
     private static RoleDto ToDto(int id, string name, ILookup<int, string> grants) =>
         new(id, name, RoleNames.BuiltIn.Contains(name, StringComparer.OrdinalIgnoreCase), grants[id].Order(StringComparer.Ordinal).ToList());
 

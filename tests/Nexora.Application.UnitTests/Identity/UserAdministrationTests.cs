@@ -63,4 +63,5 @@ internal sealed class FakeIdentityQueries : IIdentityQueries
     public Task<IReadOnlyList<RoleDto>> ListRolesAsync(CancellationToken ct) => throw new NotImplementedException();
     public Task<RoleDto?> GetRoleAsync(int id, CancellationToken ct) => throw new NotImplementedException();
     public Task<IReadOnlyList<PermissionDto>> ListPermissionsAsync(CancellationToken ct) => throw new NotImplementedException();
+    public Task<IReadOnlyList<UserPermissionExceptionDto>> ListUserPermissionExceptionsAsync(Guid userId, CancellationToken ct) => throw new NotImplementedException();
 }

@@ -60,7 +60,8 @@ public static class RoleCatalog
         [RoleNames.Admin] =
         [
             P.Identity.UserRead, P.Identity.UserCreate, P.Identity.UserUpdate, P.Identity.UserAssignRole,
-            P.Identity.RoleRead, P.Identity.RoleManage, P.Identity.PermissionRead, P.Identity.PermissionCreate, P.Identity.AuditRead
+            P.Identity.RoleRead, P.Identity.RoleManage, P.Identity.PermissionRead, P.Identity.PermissionCreate, P.Identity.AuditRead,
+            P.Identity.UserPermissionExceptionView, P.Identity.UserPermissionExceptionManage
         ],
         [RoleNames.Ceo] =
         [
@@ -101,14 +102,32 @@ public static class RoleCatalog
     };
 }
 
-/// <summary>Pure function: roles + DepartmentScopes → the permission set the user really has.</summary>
+/// <summary>One active or expired user-specific override, as read from identity.UserPermissionExceptions.</summary>
+public sealed record PermissionOverride(string Code, PermissionEffect Effect, DateTime? ExpiresAtUtc);
+
+/// <summary>The full picture the effective-permissions endpoint and the resolver expose.</summary>
+public sealed record EffectivePermissionSet(
+    IReadOnlySet<string> Managed,
+    IReadOnlySet<string> ActiveGrants,
+    IReadOnlySet<string> ActiveDenies,
+    IReadOnlySet<string> Effective);
+
+/// <summary>Pure function: roles + DepartmentScopes + user exceptions → the permission set the user really has.</summary>
 public static class EffectivePermissions
 {
+    /// <summary>Role-derived permissions only (kept for callers that do not need the breakdown).</summary>
     public static HashSet<string> Resolve(
         IEnumerable<(string RoleName, IReadOnlyCollection<string> Codes)> roles,
-        IReadOnlyCollection<string> scopes)
+        IReadOnlyCollection<string> scopes) =>
+        Resolve(roles, scopes, [], DateTime.MinValue).Effective.ToHashSet(StringComparer.Ordinal);
+
+    public static EffectivePermissionSet Resolve(
+        IEnumerable<(string RoleName, IReadOnlyCollection<string> Codes)> roles,
+        IReadOnlyCollection<string> scopes,
+        IEnumerable<PermissionOverride> overrides,
+        DateTime nowUtc)
     {
-        var result = new HashSet<string>(StringComparer.Ordinal);
+        var managed = new HashSet<string>(StringComparer.Ordinal);
 
         foreach (var (roleName, codes) in roles)
         {
@@ -120,10 +139,26 @@ public static class EffectivePermissions
                     && !unlockedBy.Overlaps(scopes))
                     continue;
 
-                result.Add(code);
+                managed.Add(code);
             }
         }
 
-        return result;
+        var activeGrants = new HashSet<string>(StringComparer.Ordinal);
+        var activeDenies = new HashSet<string>(StringComparer.Ordinal);
+
+        foreach (var item in overrides)
+        {
+            // Expired rows are ignored at read time; no background job is needed to clean them up.
+            if (item.ExpiresAtUtc is { } expiresAtUtc && expiresAtUtc <= nowUtc) continue;
+
+            if (item.Effect == PermissionEffect.Grant) activeGrants.Add(item.Code);
+            else activeDenies.Add(item.Code);
+        }
+
+        var effective = new HashSet<string>(managed, StringComparer.Ordinal);
+        effective.UnionWith(activeGrants);
+        effective.ExceptWith(activeDenies);              // Deny always wins, over roles and over a Grant
+
+        return new EffectivePermissionSet(managed, activeGrants, activeDenies, effective);
     }
 }

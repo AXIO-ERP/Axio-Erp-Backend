@@ -7,8 +7,15 @@ namespace Nexora.Domain.UnitTests.Identity;
 /// <summary>The Manager + DepartmentScope rule of design 1.3, as a pure function: no database, no mocks.</summary>
 public class EffectivePermissionsTests
 {
+    private static readonly DateTime Now = new(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc);
+
     private static HashSet<string> Resolve(string[] roleNames, params string[] scopes) =>
         EffectivePermissions.Resolve(roleNames.Select(r => (r, (IReadOnlyCollection<string>)RoleCatalog.Roles[r])), scopes);
+
+    private static EffectivePermissionSet ResolveWithExceptions(string[] roleNames, string[] scopes, params PermissionOverride[] overrides) =>
+        EffectivePermissions.Resolve(
+            roleNames.Select(r => (r, (IReadOnlyCollection<string>)RoleCatalog.Roles[r])),
+            scopes, overrides, Now);
 
     [Fact]
     public void Manager_with_Sales_scope_runs_sales_but_not_purchasing_or_stock()
@@ -76,4 +83,92 @@ public class EffectivePermissionsTests
     [Fact]
     public void A_user_without_roles_has_no_permissions() =>
         Resolve([]).Should().BeEmpty();
+
+    // ── User permission exceptions ───────────────────────────────────────────────────────────
+
+    [Fact]
+    public void A_grant_adds_a_permission_no_role_provides()
+    {
+        var result = ResolveWithExceptions([RoleNames.Employee], [],
+            new PermissionOverride(Permissions.Inventory.WarehouseRead, PermissionEffect.Grant, null));
+
+        result.Managed.Should().NotContain(Permissions.Inventory.WarehouseRead);
+        result.ActiveGrants.Should().Contain(Permissions.Inventory.WarehouseRead);
+        result.Effective.Should().Contain(Permissions.Inventory.WarehouseRead);
+    }
+
+    [Fact]
+    public void A_deny_removes_a_permission_inherited_from_one_role()
+    {
+        var result = ResolveWithExceptions([RoleNames.Sales], [],
+            new PermissionOverride(Permissions.Crm.CustomerRead, PermissionEffect.Deny, null));
+
+        result.Managed.Should().Contain(Permissions.Crm.CustomerRead);
+        result.Effective.Should().NotContain(Permissions.Crm.CustomerRead);
+    }
+
+    [Fact]
+    public void A_deny_removes_a_permission_inherited_from_multiple_roles()
+    {
+        var result = ResolveWithExceptions([RoleNames.Manager, RoleNames.Warehouse], [ScopeCodes.Warehouse],
+            new PermissionOverride(Permissions.Inventory.ProductRead, PermissionEffect.Deny, null));
+
+        result.Managed.Should().Contain(Permissions.Inventory.ProductRead);
+        result.ActiveDenies.Should().Contain(Permissions.Inventory.ProductRead);
+        result.Effective.Should().NotContain(Permissions.Inventory.ProductRead);
+    }
+
+    [Fact]
+    public void A_deny_overrides_a_simultaneous_grant()
+    {
+        var result = ResolveWithExceptions([RoleNames.Employee], [],
+            new PermissionOverride(Permissions.Inventory.WarehouseRead, PermissionEffect.Grant, null),
+            new PermissionOverride(Permissions.Inventory.WarehouseRead, PermissionEffect.Deny, null));
+
+        result.ActiveGrants.Should().Contain(Permissions.Inventory.WarehouseRead);
+        result.ActiveDenies.Should().Contain(Permissions.Inventory.WarehouseRead);
+        result.Effective.Should().NotContain(Permissions.Inventory.WarehouseRead);
+    }
+
+    [Fact]
+    public void An_expired_grant_is_ignored()
+    {
+        var result = ResolveWithExceptions([RoleNames.Employee], [],
+            new PermissionOverride(Permissions.Inventory.WarehouseRead, PermissionEffect.Grant, Now.AddSeconds(-1)));
+
+        result.ActiveGrants.Should().BeEmpty();
+        result.Effective.Should().NotContain(Permissions.Inventory.WarehouseRead);
+    }
+
+    [Fact]
+    public void An_expired_deny_is_ignored()
+    {
+        var result = ResolveWithExceptions([RoleNames.Sales], [],
+            new PermissionOverride(Permissions.Crm.CustomerRead, PermissionEffect.Deny, Now.AddSeconds(-1)));
+
+        result.ActiveDenies.Should().BeEmpty();
+        result.Effective.Should().Contain(Permissions.Crm.CustomerRead);
+    }
+
+    [Fact]
+    public void A_non_expiring_exception_stays_active()
+    {
+        var result = ResolveWithExceptions([RoleNames.Sales], [],
+            new PermissionOverride(Permissions.Crm.CustomerRead, PermissionEffect.Deny, null));
+
+        result.ActiveDenies.Should().Contain(Permissions.Crm.CustomerRead);
+        result.Effective.Should().NotContain(Permissions.Crm.CustomerRead);
+    }
+
+    [Fact]
+    public void Exceptions_do_not_change_scope_gated_managed_permissions()
+    {
+        // A Manager without the Warehouse scope does not manage stock through the Manager role,
+        // but an explicit Grant may add that one permission; the Managed set stays untouched.
+        var result = ResolveWithExceptions([RoleNames.Manager], [],
+            new PermissionOverride(Permissions.Inventory.StockAdjust, PermissionEffect.Grant, null));
+
+        result.Managed.Should().NotContain(Permissions.Inventory.StockAdjust);
+        result.Effective.Should().Contain(Permissions.Inventory.StockAdjust);
+    }
 }

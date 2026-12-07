@@ -68,4 +68,14 @@ public class PermissionCatalogTests
         admin.Should().NotContain(Permissions.Inventory.ProductRead);
         admin.Should().NotContain(Permissions.Sales.OrderConfirm);
     }
+
+    [Fact]
+    public void Permission_exceptions_are_viewable_by_admin_and_management_cannot_be_self_granted()
+    {
+        Permissions.All.Should().Contain(Permissions.Identity.UserPermissionExceptionView)
+            .And.Contain(Permissions.Identity.UserPermissionExceptionManage);
+        RoleCatalog.Roles[RoleNames.Admin].Should().Contain(
+            Permissions.Identity.UserPermissionExceptionView, Permissions.Identity.UserPermissionExceptionManage);
+        Permissions.ProtectedFromGrant.Should().Contain(Permissions.Identity.UserPermissionExceptionManage);
+    }
 }
