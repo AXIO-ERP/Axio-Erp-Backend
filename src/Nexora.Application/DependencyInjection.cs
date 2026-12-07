@@ -1,10 +1,9 @@
 using FluentValidation;
-
 using Microsoft.Extensions.DependencyInjection;
-
 using Nexora.Application.Common.Auditing;
 using Nexora.Application.Common.Behaviors;
 using Nexora.Application.Common.Concurrency;
+using Nexora.Application.Common.Messaging.Integration;
 using Nexora.Application.Inventory.Abstractions;
 using Nexora.Application.Inventory.Services;
 
@@ -33,6 +32,16 @@ public static class DependencyInjection
         services.AddScoped<StockService>();
         services.AddScoped<IStockService>(sp => sp.GetRequiredService<StockService>());
         services.AddScoped<IStockReservationService>(sp => sp.GetRequiredService<StockService>());
+
+        // Week 4: which domain events leave the process (the API's pipeline reads it; the Worker registers it too).
+        services.AddIntegrationEventCatalog();
+        return services;
+    }
+
+    /// <summary>The one place that turns <see cref="IntegrationEventDefinitions"/> into the singleton catalog. Called by the API and by the Worker.</summary>
+    public static IServiceCollection AddIntegrationEventCatalog(this IServiceCollection services)
+    {
+        services.AddSingleton(new IntegrationEventCatalog(IntegrationEventDefinitions.All()));
         return services;
     }
 }
