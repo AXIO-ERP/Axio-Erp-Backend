@@ -37,6 +37,7 @@ public static class DependencyInjection
         services.AddSingleton(TimeProvider.System);
         services.AddScoped<IDomainEventDispatcher, DomainEventDispatcher>();
         services.AddScoped<AuditTrail>();                                  // the audit-row builder every module context uses
+        services.AddScoped<OutboxWriter>();                                // Week 4: the outbox-row builder every module context uses
 
         // ── Inventory module (Week 1: warehouses) ───────────────────────────
         services.AddDbContext<InventoryDbContext>(options => options.UseSqlServer(connectionString, sql =>

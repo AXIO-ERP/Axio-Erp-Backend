@@ -1,6 +1,5 @@
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
-
 using Nexora.Application.Common.Exceptions;
 using Nexora.Application.Common.Interfaces;
 using Nexora.Domain.Common;
@@ -13,13 +12,17 @@ namespace Nexora.Infrastructure.Persistence.Common;
 /// </summary>
 internal static class SaveChangesPipeline
 {
-    public static async Task<int> RunAsync(DbContext context, IDomainEventDispatcher dispatcher, AuditTrail audit,
+    /// <summary>A handler may raise events that raise events. Five rounds is generous; more means two handlers are feeding each other.</summary>
+    private const int MaxEventRounds = 5;
+
+    public static async Task<int> RunAsync(DbContext context, IDomainEventDispatcher dispatcher, AuditTrail audit, OutboxWriter outbox,
         Func<Task<int>> save, CancellationToken ct)
     {
         try
         {
-            // 1. Domain events first: in-process handlers join the same SaveChanges (one transaction).
-            await DispatchDomainEventsAsync(context, dispatcher, ct);
+            // 1. Domain events first: in-process handlers join the same SaveChanges (one transaction), and every event the
+            //    catalog lists also becomes an OUTBOX ROW in that same transaction (design 15.4, Week 4).
+            await DispatchDomainEventsAsync(context, dispatcher, outbox, ct);
 
             // 2. Audit rows are added to the same context (design 24.2).
             var capture = audit.Capture(context);
@@ -47,17 +50,32 @@ internal static class SaveChangesPipeline
         }
     }
 
-    private static async Task DispatchDomainEventsAsync(DbContext context, IDomainEventDispatcher dispatcher, CancellationToken ct)
+    private static async Task DispatchDomainEventsAsync(DbContext context, IDomainEventDispatcher dispatcher, OutboxWriter outbox, CancellationToken ct)
     {
-        var aggregates = context.ChangeTracker.Entries<IHasDomainEvents>()
-            .Select(e => e.Entity)
-            .Where(a => a.DomainEvents.Count > 0)
-            .ToList();
+        // Week 3 dispatched ONE round: an event raised BY a handler was never seen. Now we loop until the tracker is quiet.
+        for (var round = 0; round < MaxEventRounds; round++)
+        {
+            var aggregates = context.ChangeTracker.Entries<IHasDomainEvents>()
+                .Select(e => e.Entity)
+                .Where(a => a.DomainEvents.Count > 0)
+                .ToList();
 
-        var events = aggregates.SelectMany(a => a.DomainEvents).ToList();
-        aggregates.ForEach(a => a.ClearDomainEvents());
+            if (aggregates.Count == 0) return;
 
-        foreach (var domainEvent in events)
-            await dispatcher.DispatchAsync(domainEvent, ct);
+            var events = aggregates.SelectMany(a => a.DomainEvents).ToList();
+            aggregates.ForEach(a => a.ClearDomainEvents());            // cleared BEFORE dispatch: a handler that raises again starts a new round
+
+            foreach (var domainEvent in events)
+            {
+                await dispatcher.DispatchAsync(domainEvent, ct);        // in-process handlers (same transaction)
+                outbox.TryEnqueue(context, domainEvent);                // and, if the catalog lists it, the outbox row
+            }
+        }
+
+        var stillRaising = context.ChangeTracker.Entries<IHasDomainEvents>().Any(e => e.Entity.DomainEvents.Count > 0);
+        if (stillRaising)
+            throw new InvalidOperationException(
+                $"Domain events kept raising more events after {MaxEventRounds} rounds. Two handlers are probably feeding each other.");
     }
 }
+
