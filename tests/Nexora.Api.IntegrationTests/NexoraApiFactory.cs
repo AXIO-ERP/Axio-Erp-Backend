@@ -12,6 +12,7 @@ using Nexora.Infrastructure;
 using Nexora.Infrastructure.Persistence.Identity;
 using Nexora.Infrastructure.Persistence.Inventory;
 using Nexora.Infrastructure.Persistence.Platform;
+using Nexora.Infrastructure.Persistence.Purchasing;
 
 using Testcontainers.MsSql;
 using Testcontainers.Redis;
@@ -37,6 +38,10 @@ public sealed class NexoraApiFactory : WebApplicationFactory<Program>, IAsyncLif
 
     public string RedisConnectionString => _redis.GetConnectionString();
 
+    /// <summary>Week 4: the Worker tests point a second host (the Worker) at the same database.</summary>
+    public string SqlConnectionString => _sql.GetConnectionString();
+
+
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment("Testing");
@@ -59,8 +64,8 @@ public sealed class NexoraApiFactory : WebApplicationFactory<Program>, IAsyncLif
         // Week 3: ORDER MATTERS. Inventory tables now point at identity.Users (CreatedByUserId, AdjustedByUserId), so Identity goes first.
         await sp.GetRequiredService<AppIdentityDbContext>().Database.MigrateAsync();
         await sp.GetRequiredService<InventoryDbContext>().Database.MigrateAsync();
-        await sp.GetRequiredService<PlatformDbContext>().Database.MigrateAsync();      // last: audit rows reference identity users
-
+        await sp.GetRequiredService<PurchasingDbContext>().Database.MigrateAsync();
+        await sp.GetRequiredService<PlatformDbContext>().Database.MigrateAsync();
         await Services.SeedIdentityAsync();
     }
 
