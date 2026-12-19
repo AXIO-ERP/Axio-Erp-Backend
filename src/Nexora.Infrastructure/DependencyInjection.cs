@@ -1,15 +1,14 @@
-using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
-
 using Nexora.Application.Audit;
 using Nexora.Application.Common.Concurrency;
 using Nexora.Application.Common.Interfaces;
 using Nexora.Application.Identity;
 using Nexora.Application.Identity.Abstractions;
 using Nexora.Application.Inventory.Abstractions;
+using Nexora.Application.Purchasing.Abstractions;
 using Nexora.Infrastructure.Caching;
 using Nexora.Infrastructure.Identity;
 using Nexora.Infrastructure.Persistence.Common;
@@ -20,7 +19,9 @@ using Nexora.Infrastructure.Persistence.Inventory;
 using Nexora.Infrastructure.Persistence.Inventory.Queries;
 using Nexora.Infrastructure.Persistence.Inventory.Repositories;
 using Nexora.Infrastructure.Persistence.Platform;
-
+using Nexora.Infrastructure.Persistence.Purchasing;
+using Nexora.Infrastructure.Persistence.Purchasing.Queries;
+using Nexora.Infrastructure.Persistence.Purchasing.Repositories;
 using StackExchange.Redis;
 
 namespace Nexora.Infrastructure;
@@ -64,8 +65,24 @@ public static class DependencyInjection
         services.AddScoped<ICategoryQueries, CategoryQueries>();
         services.AddScoped<IProductQueries, ProductQueries>();
         services.AddScoped<IStockQueries, StockQueries>();
+        services.AddScoped<IProductLookup, ProductLookup>();               // Week 4: Inventory's read contract for other modules
 
-        // ── Platform (audit.AuditLogs) ──────────────────────────────────────
+        // ── Purchasing module (Week 4): suppliers + purchase requests ───────
+        // Retry-on-failure is fine here: SaveChangesPipeline's explicit transaction is only used for audited rows with
+        // database-generated keys, and nothing in Purchasing has one (every key is a client-generated GUID).
+        services.AddDbContext<PurchasingDbContext>(options => options.UseSqlServer(connectionString, sql =>
+        {
+            sql.MigrationsHistoryTable("__EFMigrationsHistory", PurchasingDbContext.Schema);
+            sql.EnableRetryOnFailure();
+        }));
+        services.AddScoped<IPurchasingUnitOfWork>(sp => sp.GetRequiredService<PurchasingDbContext>());
+        services.AddScoped<ISupplierRepository, SupplierRepository>();
+        services.AddScoped<IPurchaseRequestRepository, PurchaseRequestRepository>();
+        services.AddScoped<IPurchaseRequestNumberGenerator, PurchaseRequestNumberGenerator>();
+        services.AddScoped<ISupplierQueries, SupplierQueries>();
+        services.AddScoped<IPurchaseRequestQueries, PurchaseRequestQueries>();
+
+        // ── Platform (audit.AuditLogs, messaging.OutboxMessages, messaging.ProcessedMessages) ──
         services.AddDbContext<PlatformDbContext>(options => options.UseSqlServer(connectionString, sql =>
         {
             sql.MigrationsHistoryTable("__EFMigrationsHistory", PlatformDbContext.Schema);
