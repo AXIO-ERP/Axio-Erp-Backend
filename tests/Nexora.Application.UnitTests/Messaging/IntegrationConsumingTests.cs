@@ -1,5 +1,7 @@
 using FluentAssertions;
+
 using Microsoft.Extensions.DependencyInjection;
+
 using Nexora.Application.Common.Messaging.Consuming;
 using Nexora.Application.Common.Messaging.Integration;
 
@@ -247,4 +249,3 @@ public class TopicMatcherTests
     public void It_follows_the_rabbitmq_topic_rules(string pattern, string key, bool expected) =>
         TopicMatcher.IsMatch(pattern, key).Should().Be(expected);
 }
-

@@ -1,6 +1,8 @@
 using MassTransit;
+
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+
 using Nexora.Application.Common.Messaging.Consuming;
 using Nexora.Application.Common.Messaging.Integration;
 using Nexora.Application.Common.Messaging.Outbox;

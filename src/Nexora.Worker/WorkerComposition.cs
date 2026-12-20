@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+
 using Nexora.Application.Common.Messaging.Consuming;
 using Nexora.Infrastructure.Messaging;
 

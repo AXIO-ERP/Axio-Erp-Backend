@@ -1,8 +1,12 @@
 using System.Reflection;
+
 using FluentAssertions;
+
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+
 using NetArchTest.Rules;
+
 using Nexora.Api.Auth;
 using Nexora.Application.Common.Messaging.Consuming;
 using Nexora.Application.Common.Messaging.Integration;

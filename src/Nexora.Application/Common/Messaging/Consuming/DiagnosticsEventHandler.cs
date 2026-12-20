@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Logging;
+
 using Nexora.Application.Common.Messaging.Integration;
 
 namespace Nexora.Application.Common.Messaging.Consuming;

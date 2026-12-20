@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
+
 using Nexora.Application.Common.Messaging.Outbox;
 using Nexora.Infrastructure.Persistence.Platform;
 

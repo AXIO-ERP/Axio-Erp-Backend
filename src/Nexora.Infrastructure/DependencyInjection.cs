@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+
 using Nexora.Application.Audit;
 using Nexora.Application.Common.Concurrency;
 using Nexora.Application.Common.Interfaces;
@@ -22,6 +23,7 @@ using Nexora.Infrastructure.Persistence.Platform;
 using Nexora.Infrastructure.Persistence.Purchasing;
 using Nexora.Infrastructure.Persistence.Purchasing.Queries;
 using Nexora.Infrastructure.Persistence.Purchasing.Repositories;
+
 using StackExchange.Redis;
 
 namespace Nexora.Infrastructure;

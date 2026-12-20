@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+
 using Nexora.Application.Inventory.Abstractions;
 
 namespace Nexora.Infrastructure.Persistence.Inventory.Queries;

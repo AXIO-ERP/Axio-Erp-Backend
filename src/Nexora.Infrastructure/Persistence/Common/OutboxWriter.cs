@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+
 using Nexora.Application.Common.Interfaces;
 using Nexora.Application.Common.Messaging.Integration;
 using Nexora.Domain.Common;

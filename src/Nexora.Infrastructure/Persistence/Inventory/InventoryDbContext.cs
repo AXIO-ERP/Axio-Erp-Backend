@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+
 using Nexora.Application.Common.Concurrency;
 using Nexora.Application.Common.Interfaces;
 using Nexora.Application.Inventory.Abstractions;

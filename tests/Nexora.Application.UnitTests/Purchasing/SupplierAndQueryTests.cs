@@ -1,4 +1,5 @@
 using FluentAssertions;
+
 using Nexora.Application.Common.Exceptions;
 using Nexora.Application.Purchasing.Commands;
 using Nexora.Application.Purchasing.Queries;

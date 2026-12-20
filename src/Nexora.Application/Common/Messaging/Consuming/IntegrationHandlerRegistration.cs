@@ -1,6 +1,8 @@
 using System.Reflection;
 using System.Text.RegularExpressions;
+
 using Microsoft.Extensions.DependencyInjection;
+
 using Nexora.Application.Common.Messaging.Integration;
 
 namespace Nexora.Application.Common.Messaging.Consuming;

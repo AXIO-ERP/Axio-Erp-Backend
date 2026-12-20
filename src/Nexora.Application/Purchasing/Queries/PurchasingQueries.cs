@@ -1,5 +1,7 @@
 using FluentValidation;
+
 using MediatR;
+
 using Nexora.Application.Common.Exceptions;
 using Nexora.Application.Common.Interfaces;
 using Nexora.Application.Common.Messaging;
@@ -8,6 +10,7 @@ using Nexora.Application.Common.Security;
 using Nexora.Application.Inventory.Abstractions;
 using Nexora.Application.Purchasing.Abstractions;
 using Nexora.Domain.Purchasing;
+
 using P = Nexora.Domain.Identity.Permissions;
 
 namespace Nexora.Application.Purchasing.Queries;

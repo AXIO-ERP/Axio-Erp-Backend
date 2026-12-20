@@ -1,8 +1,10 @@
 using FluentAssertions;
+
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+
 using Nexora.Application.Common.Messaging.Integration;
 using Nexora.Application.Common.Messaging.Outbox;
 using Nexora.Infrastructure.Persistence.Platform;
@@ -25,7 +27,8 @@ public sealed class OutboxStoreTests(NexoraApiFactory factory) : IAsyncLifetime
             .ConfigureAppConfiguration(c => c.AddInMemoryCollection(new Dictionary<string, string?>
             {
                 ["ConnectionStrings:Default"] = factory.SqlConnectionString,
-                ["RabbitMq:Username"] = "unused", ["RabbitMq:Password"] = "unused"
+                ["RabbitMq:Username"] = "unused",
+                ["RabbitMq:Password"] = "unused"
             }))
             .ConfigureServices((ctx, services) => services.AddNexoraWorker(ctx.Configuration))
             .Build();

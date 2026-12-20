@@ -1,5 +1,7 @@
 using System.Data;
+
 using Microsoft.EntityFrameworkCore;
+
 using Nexora.Application.Purchasing.Abstractions;
 using Nexora.Domain.Purchasing;
 

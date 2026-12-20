@@ -23,9 +23,9 @@ public sealed class SeedingOptions
 /// </summary>
 internal sealed class IdentityDataSeeder(AppIdentityDbContext db, IUserRepository users, SeedingOptions options, ILogger<IdentityDataSeeder> logger)
 {
-       private static readonly (string Email, string Name, string Role, string[] Scopes)[] DemoUsers =
-    [
-        ("ceo@nexora.local",              "Demo CEO",                RoleNames.Ceo,        []),
+    private static readonly (string Email, string Name, string Role, string[] Scopes)[] DemoUsers =
+ [
+     ("ceo@nexora.local",              "Demo CEO",                RoleNames.Ceo,        []),
         ("manager.sales@nexora.local",    "Demo Manager (Sales)",    RoleNames.Manager,    [ScopeCodes.Sales]),
         ("manager.warehouse@nexora.local","Demo Manager (Warehouse)",RoleNames.Manager,    [ScopeCodes.Warehouse]),
         ("manager.purchasing@nexora.local","Demo Manager (Purchasing)",RoleNames.Manager,  [ScopeCodes.Purchasing]),   // Week 4: the only demo user who may approve purchase requests (design A-7)
@@ -36,7 +36,7 @@ internal sealed class IdentityDataSeeder(AppIdentityDbContext db, IUserRepositor
         ("purchasing@nexora.local",       "Demo Purchasing",         RoleNames.Purchasing, []),
         ("finance@nexora.local",          "Demo Finance",            RoleNames.Finance,    []),
         ("employee@nexora.local",         "Demo Employee",           RoleNames.Employee,   [])
-    ];
+ ];
 
 
     public async Task SeedAsync(CancellationToken ct)

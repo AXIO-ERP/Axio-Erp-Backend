@@ -1,5 +1,7 @@
 using FluentValidation;
+
 using Microsoft.Extensions.DependencyInjection;
+
 using Nexora.Application.Common.Auditing;
 using Nexora.Application.Common.Behaviors;
 using Nexora.Application.Common.Concurrency;

@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+
 using Nexora.Application.Common.Exceptions;
 using Nexora.Application.Common.Messaging.Consuming;
 using Nexora.Infrastructure.Persistence.Platform;

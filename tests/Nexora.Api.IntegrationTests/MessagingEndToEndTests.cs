@@ -2,16 +2,20 @@ using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text;
 using System.Text.Json;
+
 using FluentAssertions;
+
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+
 using Nexora.Application.Common.Messaging.Consuming;
 using Nexora.Application.Common.Messaging.Integration;
 using Nexora.Application.Common.Messaging.Outbox;
 using Nexora.Infrastructure.Persistence.Platform;
 using Nexora.Worker;
+
 using Testcontainers.RabbitMq;
 
 namespace Nexora.Api.IntegrationTests;
@@ -40,8 +44,7 @@ public sealed class MessagingEndToEndTests(NexoraApiFactory factory) : IAsyncLif
 {
     private const string User = "nexora", Password = "nexora-test-password";
 
-    private readonly RabbitMqContainer _rabbit = new RabbitMqBuilder()
-        .WithImage("rabbitmq:3-management-alpine")
+    private readonly RabbitMqContainer _rabbit = new RabbitMqBuilder("rabbitmq:3-management-alpine")
         .WithUsername(User).WithPassword(Password)
         .WithPortBinding(15672, true)                      // the management API; the builder only binds the AMQP port by default
         .Build();
@@ -135,38 +138,38 @@ public sealed class MessagingEndToEndTests(NexoraApiFactory factory) : IAsyncLif
         await factory.InScopeAsync(sp => sp.GetRequiredService<PlatformDbContext>().ProcessedMessages.CountAsync(p => p.MessageId == messageId));
 
     /// <summary>Asks the RabbitMQ management API how many messages a queue holds (0 when the queue does not exist yet).</summary>
-private async Task<int> QueueMessagesAsync(string queue)
-{
-    using var http = new HttpClient
+    private async Task<int> QueueMessagesAsync(string queue)
     {
-        BaseAddress = new Uri(
-            $"http://{_rabbit.Hostname}:{_rabbit.GetMappedPublicPort(15672)}")
-    };
-
-    http.DefaultRequestHeaders.Authorization =
-        new AuthenticationHeaderValue(
-            "Basic",
-            Convert.ToBase64String(
-                Encoding.ASCII.GetBytes($"{User}:{Password}")));
-
-    var response = await http.GetAsync(
-        "/api/queues/%2F?disable_stats=true&enable_queue_totals=true");
-
-    if (!response.IsSuccessStatusCode)
-        return 0;
-
-    var queues = await response.Content.ReadFromJsonAsync<JsonElement>();
-
-    foreach (var item in queues.EnumerateArray())
-    {
-        if (item.GetProperty("name").GetString() == queue)
+        using var http = new HttpClient
         {
-            return item.GetProperty("messages").GetInt32();
-        }
-    }
+            BaseAddress = new Uri(
+                $"http://{_rabbit.Hostname}:{_rabbit.GetMappedPublicPort(15672)}")
+        };
 
-    return 0;
-}
+        http.DefaultRequestHeaders.Authorization =
+            new AuthenticationHeaderValue(
+                "Basic",
+                Convert.ToBase64String(
+                    Encoding.ASCII.GetBytes($"{User}:{Password}")));
+
+        var response = await http.GetAsync(
+            "/api/queues/%2F?disable_stats=true&enable_queue_totals=true");
+
+        if (!response.IsSuccessStatusCode)
+            return 0;
+
+        var queues = await response.Content.ReadFromJsonAsync<JsonElement>();
+
+        foreach (var item in queues.EnumerateArray())
+        {
+            if (item.GetProperty("name").GetString() == queue)
+            {
+                return item.GetProperty("messages").GetInt32();
+            }
+        }
+
+        return 0;
+    }
 
     private static async Task Eventually(Func<Task<bool>> condition, string what, int seconds = 20)
     {

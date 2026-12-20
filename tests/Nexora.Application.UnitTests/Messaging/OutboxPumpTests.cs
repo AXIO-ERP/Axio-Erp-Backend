@@ -1,5 +1,7 @@
 using FluentAssertions;
+
 using Microsoft.Extensions.Logging;
+
 using Nexora.Application.Common.Messaging.Outbox;
 using Nexora.Application.UnitTests.Identity;
 

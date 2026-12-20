@@ -1,5 +1,6 @@
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
+
 using Nexora.Application.Common.Exceptions;
 using Nexora.Application.Common.Interfaces;
 using Nexora.Domain.Common;
@@ -78,4 +79,3 @@ internal static class SaveChangesPipeline
                 $"Domain events kept raising more events after {MaxEventRounds} rounds. Two handlers are probably feeding each other.");
     }
 }
-

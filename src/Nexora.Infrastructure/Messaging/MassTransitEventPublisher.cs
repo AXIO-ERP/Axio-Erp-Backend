@@ -1,4 +1,5 @@
 using MassTransit;
+
 using Nexora.Application.Common.Messaging.Integration;
 using Nexora.Application.Common.Messaging.Outbox;
 

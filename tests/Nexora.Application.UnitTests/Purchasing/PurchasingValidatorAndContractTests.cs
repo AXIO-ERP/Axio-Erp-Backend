@@ -1,4 +1,5 @@
 using FluentAssertions;
+
 using Nexora.Application.Common.Auditing;
 using Nexora.Application.Common.Concurrency;
 using Nexora.Application.Common.Models;
@@ -6,6 +7,7 @@ using Nexora.Application.Common.Security;
 using Nexora.Application.Purchasing.Commands;
 using Nexora.Application.Purchasing.Queries;
 using Nexora.Domain.Purchasing;
+
 using P = Nexora.Domain.Identity.Permissions;
 
 namespace Nexora.Application.UnitTests.Purchasing;
