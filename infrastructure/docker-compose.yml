@@ -27,7 +27,6 @@ services:
       SEQ_FIRSTRUN_NOAUTHENTICATION: "true"  # dev only
     ports:
       - "5341:80"                            # UI and ingestion
-
     volumes:
       - seq-data:/data
 
@@ -43,6 +42,26 @@ services:
       timeout: 3s
       retries: 5
 
+  # Week 4 (design 3.2, 15): the message broker. The management image adds the web UI and an HTTP API for the labs.
+  rabbitmq:
+    image: rabbitmq:3-management-alpine
+    container_name: nexora-rabbit
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD}
+    ports:
+      - "127.0.0.1:5672:5672"                # AMQP, for the Worker (your machine only)
+      - "127.0.0.1:15672:15672"              # management UI + HTTP API (your machine only)
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq      # queues and messages survive a container restart
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 10s
+      retries: 10
+      start_period: 30s
+
 volumes:
   sqlserver-data:
   seq-data:
+  rabbitmq-data:

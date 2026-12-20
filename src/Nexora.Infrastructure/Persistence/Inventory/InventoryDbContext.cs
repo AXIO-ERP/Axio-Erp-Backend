@@ -9,8 +9,8 @@ using Nexora.Infrastructure.Persistence.Platform;
 
 namespace Nexora.Infrastructure.Persistence.Inventory;
 
-public sealed class InventoryDbContext(DbContextOptions<InventoryDbContext> options, IDomainEventDispatcher dispatcher, AuditTrail audit)
-    : ModuleDbContext(options, dispatcher, audit), IInventoryUnitOfWork, IDiscardableUnitOfWork
+public sealed class InventoryDbContext(DbContextOptions<InventoryDbContext> options, IDomainEventDispatcher dispatcher, AuditTrail audit, OutboxWriter outbox)
+    : ModuleDbContext(options, dispatcher, audit, outbox), IInventoryUnitOfWork, IDiscardableUnitOfWork
 {
     public const string Schema = "inventory";
 
@@ -36,6 +36,10 @@ public sealed class InventoryDbContext(DbContextOptions<InventoryDbContext> opti
         // Week 3: Product, Batch and Warehouse are audited, and adjustments and transfers write explicit audit rows, so this
         // context INSERTS into audit.AuditLogs. PlatformDbContext owns the table; here it is mapped but never migrated.
         AuditLogMapping.Map(modelBuilder, ownsTable: false);
+
+        // Week 4: ProductCreated and StockLevelChanged now leave the process. Their outbox rows are inserted by THIS context,
+        // in the same transaction as the stock change, so the table is mapped here and never migrated here.
+        OutboxMessageMapping.Map(modelBuilder, ownsTable: false);
 
         // Two documents record WHO made them, and Schema v2 has a foreign key to identity.Users. The table belongs to the
         // Identity context, so here it is the same migration-skipped stub Platform uses. The FK constraint IS created,
