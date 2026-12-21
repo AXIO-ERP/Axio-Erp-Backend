@@ -25,5 +25,14 @@ public static class IntegrationEventDefinitions
             e => new PurchaseRequestApprovedPayload(e.PurchaseRequestId, e.RequestNumber, e.RequestedByUserId, e.ApprovedByUserId, e.ApprovedAtUtc)),
         IntegrationEventDefinition.Of<PurchaseRequestRejected, PurchaseRequestRejectedPayload>("purchasing.pr.rejected",
             e => new PurchaseRequestRejectedPayload(e.PurchaseRequestId, e.RequestNumber, e.RequestedByUserId, e.RejectedByUserId, e.Reason, e.RejectedAtUtc)),
+        IntegrationEventDefinition.Of<PurchaseOrderCreated, PurchaseOrderCreatedPayload>("purchasing.po.created",
+            e => new PurchaseOrderCreatedPayload(e.PurchaseOrderId, e.PoNumber, e.PurchaseRequestId, e.SupplierId, e.TotalAmount, e.LineCount, e.CreatedByUserId, e.ExpectedDeliveryDate)),
+        IntegrationEventDefinition.Of<GoodsReceived, GoodsReceivedPayload>("purchasing.gr.received",
+            e => new GoodsReceivedPayload(e.GoodsReceiptId, e.ReceiptNumber, e.PurchaseOrderId, e.PoNumber, e.WarehouseId, e.ReceivedByUserId, e.ReceivedAtUtc,
+                e.PurchaseOrderFullyReceived, e.Lines.Select(l => new GoodsReceivedLinePayload(l.ProductId, l.Quantity)).ToList())),
+        IntegrationEventDefinition.Of<SupplierInvoiceRecorded, SupplierInvoiceRecordedPayload>("purchasing.invoice.recorded",
+            e => new SupplierInvoiceRecordedPayload(e.SupplierInvoiceId, e.InvoiceNumber, e.PurchaseOrderId, e.PoNumber, e.SupplierId, e.Amount, e.TaxAmount,
+                e.CurrencyCode, e.InvoiceDate, e.DueDate, e.ReceivedValue, e.RecordedByUserId)),
+        // PurchaseOrderCancelled is NOT listed on purpose (🟧): nobody outside Purchasing has to react, and the audit log already records it.
     ];
 }

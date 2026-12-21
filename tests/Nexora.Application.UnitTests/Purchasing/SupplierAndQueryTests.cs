@@ -71,7 +71,9 @@ public class SupplierCommandTests
     {
         var supplier = Existing();
 
-        await new DeleteSupplierCommandHandler(_w.Suppliers, _w.Db).Handle(new DeleteSupplierCommand(supplier.Id), default);
+        await new DeleteSupplierCommandHandler(_w.Suppliers, _w.Orders, _w.Db)
+            .Handle(new DeleteSupplierCommand(supplier.Id), default);
+
 
         await FluentActions.Invoking(() => new UpdateSupplierCommandHandler(_w.Suppliers, _w.Db).Handle(new UpdateSupplierCommand(supplier.Id, "X", null, null), default))
             .Should().ThrowAsync<NotFoundException>();

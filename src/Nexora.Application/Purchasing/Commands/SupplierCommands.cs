@@ -97,16 +97,21 @@ public sealed class ActivateSupplierCommandHandler(ISupplierRepository suppliers
     }
 }
 
-/// <summary>Soft delete. 🟧 Week 5 adds the guard "a supplier with an open purchase order cannot be deleted" once purchase orders exist.</summary>
+/// <summary>Soft delete. 🟧 Week 5: refused (409 <c>SUPPLIER_HAS_OPEN_ORDERS</c>) while the supplier has an order that is still waiting for goods.</summary>
 [RequiresPermission(P.Purchasing.SupplierManage)]
 [Auditable("Supplier.Deleted")]
 public sealed record DeleteSupplierCommand(Guid Id) : ICommand;
 
-public sealed class DeleteSupplierCommandHandler(ISupplierRepository suppliers, IPurchasingUnitOfWork uow) : IRequestHandler<DeleteSupplierCommand>
+public sealed class DeleteSupplierCommandHandler(ISupplierRepository suppliers, IPurchaseOrderRepository orders, IPurchasingUnitOfWork uow) : IRequestHandler<DeleteSupplierCommand>
 {
     public async Task Handle(DeleteSupplierCommand command, CancellationToken ct)
     {
         var supplier = await suppliers.GetByIdAsync(command.Id, ct) ?? throw new NotFoundException("Supplier", command.Id);
+
+        // 🟧 Week 5 (announced in Week 4): a supplier we are still waiting on cannot disappear. Deactivating is always possible.
+        if (await orders.SupplierHasOpenOrdersAsync(supplier.Id, ct))
+            throw new ConflictException("SUPPLIER_HAS_OPEN_ORDERS", "This supplier still has purchase orders waiting for goods. Receive or cancel them first, or deactivate the supplier instead.");
+
         supplier.Delete();
         await uow.SaveChangesAsync(ct);
     }
