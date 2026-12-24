@@ -42,8 +42,15 @@ public static class DependencyInjection
         services.AddScoped<AuditTrail>();                                  // the audit-row builder every module context uses
         services.AddScoped<OutboxWriter>();                                // Week 4: the outbox-row builder every module context uses
 
+        // ── One connection per request for the modules that can share a transaction (Week 5) ────────────
+        // A goods receipt saves Purchasing and Inventory in ONE transaction, and a transaction belongs to ONE connection. So both
+        // contexts are configured on the same scoped SqlConnection instead of each opening its own from the connection string.
+        // EF opens it when it needs it and closes it again; CrossModuleTransaction keeps it open for the length of a transaction.
+        services.AddScoped(_ => new SharedSqlConnection(connectionString));
+
+
         // ── Inventory module (Week 1: warehouses) ───────────────────────────
-        services.AddDbContext<InventoryDbContext>(options => options.UseSqlServer(connectionString, sql =>
+        services.AddDbContext<InventoryDbContext>((sp, options) => options.UseSqlServer(sp.GetRequiredService<SharedSqlConnection>().Connection, sql =>
         {
             sql.MigrationsHistoryTable("__EFMigrationsHistory", InventoryDbContext.Schema);
             sql.EnableRetryOnFailure();                      // transient SQL errors (§26.2)
@@ -68,21 +75,30 @@ public static class DependencyInjection
         services.AddScoped<IProductQueries, ProductQueries>();
         services.AddScoped<IStockQueries, StockQueries>();
         services.AddScoped<IProductLookup, ProductLookup>();               // Week 4: Inventory's read contract for other modules
+        services.AddScoped<IWarehouseLookup, WarehouseLookup>();             // Week 5: Inventory's read contract for other modules
 
         // ── Purchasing module (Week 4): suppliers + purchase requests ───────
         // Retry-on-failure is fine here: SaveChangesPipeline's explicit transaction is only used for audited rows with
         // database-generated keys, and nothing in Purchasing has one (every key is a client-generated GUID).
-        services.AddDbContext<PurchasingDbContext>(options => options.UseSqlServer(connectionString, sql =>
+        services.AddDbContext<PurchasingDbContext>((sp, options) => options.UseSqlServer(sp.GetRequiredService<SharedSqlConnection>().Connection, sql =>
         {
             sql.MigrationsHistoryTable("__EFMigrationsHistory", PurchasingDbContext.Schema);
             sql.EnableRetryOnFailure();
         }));
         services.AddScoped<IPurchasingUnitOfWork>(sp => sp.GetRequiredService<PurchasingDbContext>());
+        services.AddScoped<IDiscardableUnitOfWork>(sp => sp.GetRequiredService<PurchasingDbContext>());
         services.AddScoped<ISupplierRepository, SupplierRepository>();
         services.AddScoped<IPurchaseRequestRepository, PurchaseRequestRepository>();
         services.AddScoped<IPurchaseRequestNumberGenerator, PurchaseRequestNumberGenerator>();
         services.AddScoped<ISupplierQueries, SupplierQueries>();
         services.AddScoped<IPurchaseRequestQueries, PurchaseRequestQueries>();
+
+        // 🟧 The one place where two module contexts share ONE transaction. The ORDER of these registrations is the order the contexts
+        // are saved in (Purchasing, then Inventory); a module that joins later (Sales, Week 7) adds its line here.
+        services.AddScoped<ModuleDbContext>(sp => sp.GetRequiredService<PurchasingDbContext>());
+        services.AddScoped<ModuleDbContext>(sp => sp.GetRequiredService<InventoryDbContext>());
+        services.AddScoped<ICrossModuleTransaction, CrossModuleTransaction>();
+
 
         // ── Platform (audit.AuditLogs, messaging.OutboxMessages, messaging.ProcessedMessages) ──
         services.AddDbContext<PlatformDbContext>(options => options.UseSqlServer(connectionString, sql =>

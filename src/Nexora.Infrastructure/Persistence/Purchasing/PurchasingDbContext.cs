@@ -5,12 +5,13 @@ using Nexora.Application.Purchasing.Abstractions;
 using Nexora.Domain.Purchasing;
 using Nexora.Infrastructure.Persistence.Common;
 using Nexora.Infrastructure.Persistence.Platform;
+using Nexora.Application.Common.Concurrency;
 
 namespace Nexora.Infrastructure.Persistence.Purchasing;
 
 /// <summary>The "purchasing" schema (design 6.1). Week 4 maps suppliers and purchase requests; Week 5 adds orders, receipts and invoices.</summary>
 public sealed class PurchasingDbContext(DbContextOptions<PurchasingDbContext> options, IDomainEventDispatcher dispatcher, AuditTrail audit, OutboxWriter outbox)
-    : ModuleDbContext(options, dispatcher, audit, outbox), IPurchasingUnitOfWork
+    : ModuleDbContext(options, dispatcher, audit, outbox), IPurchasingUnitOfWork, IDiscardableUnitOfWork
 {
     public const string Schema = "purchasing";
 
@@ -50,6 +51,11 @@ public sealed class PurchasingDbContext(DbContextOptions<PurchasingDbContext> op
             b.Property(p => p.Id).ValueGeneratedNever();
         });
     }
+
+    /// <summary>
+    /// Clears tracked entities so a concurrency retry starts with fresh database values.
+    /// </summary>
+    public void DiscardChanges() => ChangeTracker.Clear();
 }
 
 /// <summary>Stub of inventory.Products, so Purchasing can declare the foreign key without owning (or reading) the table.</summary>
