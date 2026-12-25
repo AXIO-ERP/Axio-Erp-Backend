@@ -92,6 +92,15 @@ public static class DependencyInjection
         services.AddScoped<IPurchaseRequestNumberGenerator, PurchaseRequestNumberGenerator>();
         services.AddScoped<ISupplierQueries, SupplierQueries>();
         services.AddScoped<IPurchaseRequestQueries, PurchaseRequestQueries>();
+        // ── Purchasing module (Week 5): orders, goods receipts, supplier invoices ───────────────────────
+        services.AddScoped<IPurchaseOrderRepository, PurchaseOrderRepository>();
+        services.AddScoped<IGoodsReceiptRepository, GoodsReceiptRepository>();
+        services.AddScoped<ISupplierInvoiceRepository, SupplierInvoiceRepository>();
+        services.AddScoped<IPurchasingDocumentNumbers, PurchasingDocumentNumbers>();
+        services.AddScoped<IPurchaseOrderQueries, PurchaseOrderQueries>();
+        services.AddScoped<IGoodsReceiptQueries, GoodsReceiptQueries>();
+        services.AddScoped<ISupplierInvoiceQueries, SupplierInvoiceQueries>();
+
 
         // 🟧 The one place where two module contexts share ONE transaction. The ORDER of these registrations is the order the contexts
         // are saved in (Purchasing, then Inventory); a module that joins later (Sales, Week 7) adds its line here.
