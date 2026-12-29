@@ -88,7 +88,8 @@ public class IntegrationEventCatalogTests
         Catalog.RoutingKeys.Should().BeEquivalentTo(new[]
         {
             "inventory.product.created", "inventory.stock.changed",
-            "purchasing.pr.submitted", "purchasing.pr.approved", "purchasing.pr.rejected"
+            "purchasing.pr.submitted", "purchasing.pr.approved", "purchasing.pr.rejected",
+            "purchasing.po.created", "purchasing.gr.received", "purchasing.invoice.recorded"      // Week 5
         }, "the catalog is the list of events that leave the process");
         Catalog.IsKnown("purchasing.pr.approved").Should().BeTrue();
         Catalog.IsKnown("purchasing.pr.typo").Should().BeFalse();

@@ -29,6 +29,7 @@ public static class RoleCatalog
         P.Inventory.WarehouseRead, P.Inventory.WarehouseCreate, P.Inventory.WarehouseUpdate,
         P.Inventory.StockRead, P.Inventory.StockAdjust, P.Inventory.StockTransfer, P.Inventory.MovementRead,
         P.Purchasing.GrCreate, P.Purchasing.GrRead, P.Purchasing.PrCreate, P.Purchasing.PrRead,
+        P.Purchasing.PoRead,   // 🟧 Week 5: whoever receives goods must be able to see what was ordered (the PO lines are what a receipt names). The design (§8.2) gives gr.create to the Warehouse Manager and does not say who reads orders.
         P.Reports.InventoryRead, P.Ai.ForecastRead
     ];
 
