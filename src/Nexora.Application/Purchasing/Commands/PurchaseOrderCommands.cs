@@ -78,7 +78,15 @@ public sealed class CreatePurchaseOrderCommandHandler(
         audit.Record("PurchaseOrderLines", order.Id.ToString(), oldValues: null, newValues: OrderingAudit.Describe(order), actorId: userId);
 
         await uow.SaveChangesAsync(ct);
-        return PurchaseOrderDto.From(order, supplier.Name);
+
+        var productReferences = await products.GetAsync(
+            order.Lines
+                .Select(l => l.ProductId)
+                .Distinct()
+                .ToList(),
+            ct);
+
+        return PurchaseOrderDto.From(order, supplier.Name, productReferences);
     }
 }
 
@@ -89,7 +97,7 @@ public sealed class CreatePurchaseOrderCommandHandler(
 public sealed record CancelPurchaseOrderCommand(Guid Id) : ICommand<PurchaseOrderDto>;
 
 public sealed class CancelPurchaseOrderCommandHandler(
-    IPurchaseOrderRepository orders, ISupplierRepository suppliers, IPurchasingUnitOfWork uow, ICurrentUserService currentUser, TimeProvider clock)
+    IPurchaseOrderRepository orders, ISupplierRepository suppliers, IProductLookup products, IPurchasingUnitOfWork uow, ICurrentUserService currentUser, TimeProvider clock)
     : IRequestHandler<CancelPurchaseOrderCommand, PurchaseOrderDto>
 {
     public async Task<PurchaseOrderDto> Handle(CancelPurchaseOrderCommand command, CancellationToken ct)
@@ -101,7 +109,14 @@ public sealed class CancelPurchaseOrderCommandHandler(
         await uow.SaveChangesAsync(ct);
 
         var supplier = await suppliers.GetByIdAsync(order.SupplierId, ct);
-        return PurchaseOrderDto.From(order, supplier?.Name);
+        
+        var productReferences = await products.GetAsync(
+            order.Lines
+                .Select(l => l.ProductId)
+                .Distinct()
+                .ToList(),
+            ct);
+        return PurchaseOrderDto.From(order, supplier?.Name, productReferences);    
     }
 }
 

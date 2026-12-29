@@ -211,7 +211,7 @@ public class CancelPurchaseOrderTests
 {
     private readonly PurchasingWorld _w = new();
 
-    private CancelPurchaseOrderCommandHandler Handler() => new(_w.Orders, _w.Suppliers, _w.Db, _w.As(_w.Clerk), _w.Clock);
+    private CancelPurchaseOrderCommandHandler Handler() => new(_w.Orders, _w.Suppliers, _w.Products, _w.Db, _w.As(_w.Clerk), _w.Clock);
 
     [Fact]
     public async Task An_order_that_received_nothing_can_be_cancelled()
