@@ -1,6 +1,9 @@
 using Asp.Versioning;
+
 using MediatR;
+
 using Microsoft.AspNetCore.Mvc;
+
 using Nexora.Api.Auth;
 using Nexora.Api.Common;
 using Nexora.Api.Contracts.Purchasing;
@@ -8,6 +11,7 @@ using Nexora.Application.Common.Models;
 using Nexora.Application.Purchasing.Commands;
 using Nexora.Application.Purchasing.Queries;
 using Nexora.Domain.Purchasing;
+
 using P = Nexora.Domain.Identity.Permissions;
 
 namespace Nexora.Api.Controllers.Purchasing;

@@ -1,7 +1,9 @@
 using FluentAssertions;
+
 using Nexora.Domain.Common;
 using Nexora.Domain.Purchasing;
 using Nexora.Domain.Purchasing.Events;
+
 using static Nexora.Domain.UnitTests.Purchasing.OrderingSamples;
 
 namespace Nexora.Domain.UnitTests.Purchasing;

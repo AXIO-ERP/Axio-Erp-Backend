@@ -1,5 +1,7 @@
 using FluentAssertions;
+
 using FluentValidation;
+
 using Nexora.Application.Common.Exceptions;
 using Nexora.Application.Inventory.Abstractions;
 using Nexora.Application.Purchasing.Commands;

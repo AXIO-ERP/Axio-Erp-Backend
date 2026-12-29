@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+
 using Nexora.Domain.Common;
 using Nexora.Domain.Purchasing;
 using Nexora.Infrastructure.Persistence.Platform;

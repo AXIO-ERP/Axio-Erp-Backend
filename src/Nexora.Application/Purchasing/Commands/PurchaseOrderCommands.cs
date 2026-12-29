@@ -1,5 +1,7 @@
 using FluentValidation;
+
 using MediatR;
+
 using Nexora.Application.Common.Auditing;
 using Nexora.Application.Common.Exceptions;
 using Nexora.Application.Common.Interfaces;
@@ -10,6 +12,7 @@ using Nexora.Application.Inventory.Abstractions;
 using Nexora.Application.Purchasing.Abstractions;
 using Nexora.Domain.Common;
 using Nexora.Domain.Purchasing;
+
 using P = Nexora.Domain.Identity.Permissions;
 
 namespace Nexora.Application.Purchasing.Commands;
@@ -109,14 +112,14 @@ public sealed class CancelPurchaseOrderCommandHandler(
         await uow.SaveChangesAsync(ct);
 
         var supplier = await suppliers.GetByIdAsync(order.SupplierId, ct);
-        
+
         var productReferences = await products.GetAsync(
             order.Lines
                 .Select(l => l.ProductId)
                 .Distinct()
                 .ToList(),
             ct);
-        return PurchaseOrderDto.From(order, supplier?.Name, productReferences);    
+        return PurchaseOrderDto.From(order, supplier?.Name, productReferences);
     }
 }
 

@@ -1,5 +1,7 @@
 using FluentValidation;
+
 using MediatR;
+
 using Nexora.Application.Common.Auditing;
 using Nexora.Application.Common.Concurrency;
 using Nexora.Application.Common.Exceptions;
@@ -10,6 +12,7 @@ using Nexora.Application.Inventory;
 using Nexora.Application.Inventory.Abstractions;
 using Nexora.Application.Purchasing.Abstractions;
 using Nexora.Domain.Purchasing;
+
 using P = Nexora.Domain.Identity.Permissions;
 
 namespace Nexora.Application.Purchasing.Commands;

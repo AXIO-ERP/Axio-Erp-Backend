@@ -1,7 +1,9 @@
 using System.Data;
+
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
+
 using Nexora.Application.Common.Auditing;
 using Nexora.Application.Common.Interfaces;
 

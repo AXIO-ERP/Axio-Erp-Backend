@@ -1,6 +1,8 @@
 using System.Data;
+
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
+
 using Nexora.Application.Purchasing.Abstractions;
 using Nexora.Domain.Purchasing;
 

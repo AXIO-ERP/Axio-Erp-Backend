@@ -1,4 +1,5 @@
 using FluentAssertions;
+
 using Nexora.Domain.Identity;
 
 namespace Nexora.Domain.UnitTests.Identity;

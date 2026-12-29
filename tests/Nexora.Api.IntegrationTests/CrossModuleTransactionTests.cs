@@ -1,6 +1,8 @@
 using FluentAssertions;
+
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+
 using Nexora.Application.Common.Exceptions;
 using Nexora.Application.Common.Interfaces;
 using Nexora.Domain.Common;
